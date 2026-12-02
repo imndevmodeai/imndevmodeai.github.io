@@ -10,7 +10,8 @@ var qs = new URLSearchParams(location.search);
 if (qs.get("k")) { try { localStorage.setItem("arche_k", qs.get("k")); } catch (e) {} }
 var k = qs.get("k"); try { k = k || localStorage.getItem("arche_k"); } catch (e) {}
 function go(origin) {
-  origin = String(origin || FALLBACK).replace(/\/$/, "");
+  origin = String(origin || FALLBACK || "").replace(/\/$/, "");
+  if (!origin) { document.getElementById("msg").textContent = "WebSocket bridge (:3006) - optional, tunnel opens only while it listens is not running right now. Send /status or /restart tunnels on Telegram."; return; }
   location.replace(origin + PATH + (k ? "?k=" + encodeURIComponent(k) : ""));
 }
 fetch("ws-target.json?cb=" + Date.now(), { cache: "no-store" })
@@ -18,5 +19,5 @@ fetch("ws-target.json?cb=" + Date.now(), { cache: "no-store" })
   .then(function (j) { go(j && j.public_url); })
   .catch(function () { go(FALLBACK); });
 </script>
-<!-- permanent redirect; target regenerated 2026-12-02T04:25:50Z by arche_public_tunnels.py; the key is never stored in this repo -->
+<!-- permanent redirect; target regenerated 2026-12-02T04:26:54Z by arche_public_tunnels.py; the key is never stored in this repo -->
 </body></html>
