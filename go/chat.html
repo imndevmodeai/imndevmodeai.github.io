@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>nextjs VCD chat (:3000) - optional, tunnel opens only while it listens</title>
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"></head>
+<body style="font-family:system-ui,sans-serif;background:#0e1420;color:#e6edf6;padding:1.5rem">
+<p id="msg">Opening nextjs VCD chat (:3000) - optional, tunnel opens only while it listens&hellip;</p>
+<script>
+var FALLBACK = "", PATH = "/";
+var qs = new URLSearchParams(location.search);
+if (qs.get("k")) { try { localStorage.setItem("arche_k", qs.get("k")); } catch (e) {} }
+var k = qs.get("k"); try { k = k || localStorage.getItem("arche_k"); } catch (e) {}
+function go(origin) {
+  origin = String(origin || FALLBACK).replace(/\/$/, "");
+  location.replace(origin + PATH + (k ? "?k=" + encodeURIComponent(k) : ""));
+}
+fetch("chat-target.json?cb=" + Date.now(), { cache: "no-store" })
+  .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+  .then(function (j) { go(j && j.public_url); })
+  .catch(function () { go(FALLBACK); });
+</script>
+<!-- permanent redirect; target regenerated 2026-12-02T04:23:53Z by arche_public_tunnels.py; the key is never stored in this repo -->
+</body></html>

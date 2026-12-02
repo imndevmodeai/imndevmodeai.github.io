@@ -1,0 +1,37 @@
+{
+  "updated_utc": "2026-12-02T04:23:53Z",
+  "services": {
+    "mapper": {
+      "redirect": "https://imndevmodeai.github.io/go/mapper.html",
+      "status": "down",
+      "path": "/mapper"
+    },
+    "stripchat": {
+      "redirect": "https://imndevmodeai.github.io/go/stripchat.html",
+      "status": "up",
+      "path": "/stripchat"
+    },
+    "chat": {
+      "redirect": "https://imndevmodeai.github.io/go/chat.html",
+      "status": "down (local service not running)",
+      "path": "/"
+    },
+    "ws": {
+      "redirect": "https://imndevmodeai.github.io/go/ws.html",
+      "status": "down (local service not running)",
+      "path": "/"
+    },
+    "hunt_coach": {
+      "redirect": "https://imndevmodeai.github.io/dutch-settlement.html",
+      "status": "up"
+    },
+    "aaron_catalog": {
+      "redirect": "https://imndevmodeai.github.io/aaron.html",
+      "status": "up"
+    },
+    "portfolio_live": {
+      "redirect": "https://imndevmodeai.github.io/portfolio/",
+      "status": "up"
+    }
+  }
+}

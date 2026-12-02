@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>ArchE services</title>
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="font-family:system-ui,sans-serif;background:#0e1420;color:#e6edf6;padding:1.5rem;max-width:42rem">
+<h2>ArchE services &mdash; permanent links</h2>
+<p>Bookmark this page. Each link redirects to the current tunnel URL, which changes whenever a tunnel restarts.
+Last updated 2026-12-02T04:23:53Z.</p>
+<p><label>Gate key (stored only in this browser):
+<input id="k" type="password" size="28" autocomplete="off"></label>
+<button onclick="try{localStorage.setItem('arche_k',document.getElementById('k').value);document.getElementById('s').textContent='saved'}catch(e){}">save</button>
+<span id="s"></span></p>
+<ul>
+<li><a href="mapper.html">mapper</a> &mdash; Thought-map viewer / mapper (prompt inbox lives here) <small>[down]</small></li>
+<li><a href="stripchat.html">stripchat</a> &mdash; xscrape Stripchat hub / watch party (:5002) <small>[up]</small></li>
+<li><a href="chat.html">chat</a> &mdash; nextjs VCD chat (:3000) - optional, tunnel opens only while it listens <small>[down (local service not running)]</small></li>
+<li><a href="ws.html">ws</a> &mdash; WebSocket bridge (:3006) - optional, tunnel opens only while it listens <small>[down (local service not running)]</small></li>
+<li><a href="https://imndevmodeai.github.io/dutch-settlement.html">hunt_coach</a> &mdash; Dutch Settlement hunt coach (own share token; existing tunnel unit) <small>(own share token)</small></li>
+<li><a href="https://imndevmodeai.github.io/aaron.html">aaron_catalog</a> &mdash; Aaron community catalog / leadership map (own token; existing tunnel unit) <small>(own share token)</small></li>
+<li><a href="https://imndevmodeai.github.io/portfolio/">portfolio_live</a> &mdash; Portfolio live API (existing tunnel unit) <small>(own share token)</small></li>
+</ul>
+<p style="opacity:.7;font-size:.9rem">Services behind a gate answer 401 without the key. Machine-readable map: <a href="services.json">services.json</a>.</p>
+</body></html>
