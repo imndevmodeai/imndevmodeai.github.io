@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-05T14:59:53Z",
+  "updated_utc": "2026-12-05T17:44:03Z",
   "services": {
     "mapper": {
       "redirect": "https://imndevmodeai.github.io/go/mapper.html",
@@ -23,15 +23,15 @@
     },
     "hunt_coach": {
       "redirect": "https://imndevmodeai.github.io/dutch-settlement.html",
-      "status": "up"
+      "status": "unreachable"
     },
     "aaron_catalog": {
       "redirect": "https://imndevmodeai.github.io/aaron.html",
-      "status": "up"
+      "status": "unreachable"
     },
     "portfolio_live": {
       "redirect": "https://imndevmodeai.github.io/portfolio/",
-      "status": "up"
+      "status": "unreachable"
     }
   }
 }
