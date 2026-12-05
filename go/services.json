@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-05T21:04:11Z",
+  "updated_utc": "2026-12-05T21:04:44Z",
   "services": {
     "mapper": {
       "redirect": "https://imndevmodeai.github.io/go/mapper.html",
@@ -31,7 +31,7 @@
     },
     "portfolio_live": {
       "redirect": "https://imndevmodeai.github.io/portfolio/",
-      "status": "unreachable"
+      "status": "up"
     }
   }
 }
