@@ -1,6 +1,6 @@
 {
   "service": "live_gate_walkthrough",
-  "public_url": "http://172.17.0.1:17888",
+  "public_url": "http://172.18.0.1:17888",
   "ui_path": "/live-gate",
   "api_prefix": "/api/live_gate",
   "permalink": "https://imndevmodeai.github.io/live-gate.html",
@@ -11,7 +11,7 @@
     "scripts/align_thought_viewer_public_base.py",
     "ARCHE_THOUGHT_VIEWER_PUBLIC_BASE"
   ],
-  "updated_utc": "2026-12-05T20:45:57Z",
+  "updated_utc": "2026-12-05T22:42:46Z",
   "source": "live_gate_permanent_links.py",
   "mirror": "https://imndevmodeai.github.io/portfolio/live-gate.html"
 }
