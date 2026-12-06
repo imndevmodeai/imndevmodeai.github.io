@@ -5,7 +5,7 @@
 <body style="font-family:system-ui,sans-serif;background:#0e1420;color:#e6edf6;padding:1.5rem">
 <p id="msg">Opening Thought-map viewer / mapper (prompt inbox lives here)&hellip;</p>
 <script>
-var FALLBACK = "https://indication-anniversary-generating-diploma.trycloudflare.com", PATH = "/mapper";
+var FALLBACK = "https://establish-polyphonic-tract-optional.trycloudflare.com", PATH = "/mapper";
 var qs = new URLSearchParams(location.search);
 if (qs.get("k")) { try { localStorage.setItem("arche_k", qs.get("k")); } catch (e) {} }
 var k = qs.get("k"); try { k = k || localStorage.getItem("arche_k"); } catch (e) {}
@@ -19,5 +19,5 @@ fetch("mapper-target.json?cb=" + Date.now(), { cache: "no-store" })
   .then(function (j) { go(j && j.public_url); })
   .catch(function () { go(FALLBACK); });
 </script>
-<!-- permanent redirect; target regenerated 2026-12-06T00:30:22Z by arche_public_tunnels.py; the key is never stored in this repo -->
+<!-- permanent redirect; target regenerated 2026-12-06T00:34:11Z by arche_public_tunnels.py; the key is never stored in this repo -->
 </body></html>
