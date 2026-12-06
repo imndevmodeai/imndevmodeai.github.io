@@ -1,9 +1,9 @@
 {
-  "updated_utc": "2026-12-06T11:41:07Z",
+  "updated_utc": "2026-12-06T14:23:28Z",
   "services": {
     "mapper": {
       "redirect": "https://imndevmodeai.github.io/go/mapper.html",
-      "status": "up",
+      "status": "down",
       "path": "/mapper"
     },
     "stripchat": {
@@ -23,7 +23,7 @@
     },
     "hunt_coach": {
       "redirect": "https://imndevmodeai.github.io/dutch-settlement.html",
-      "status": "up"
+      "status": "unreachable"
     },
     "aaron_catalog": {
       "redirect": "https://imndevmodeai.github.io/aaron.html",
