@@ -1,0 +1,14 @@
+{
+  "service": "equinox_oil_roadmap",
+  "walkthrough_id": "equinox_2011_3l_oil_pressure_tick",
+  "public_url": "http://192.168.13.145:17888",
+  "ui_path": "/live-gate",
+  "api_prefix": "/api/live_gate",
+  "permalink": "https://imndevmodeai.github.io/equinox-oil-roadmap.html",
+  "mirror": "https://imndevmodeai.github.io/portfolio/equinox-oil-roadmap.html",
+  "live_gate_permalink": "https://imndevmodeai.github.io/live-gate.html",
+  "pattern": "github_pages_static_checklist_plus_live_flask_api",
+  "note": "GitHub Pages hosts the phone checklist shell. Checkoffs POST to the live viewer /api/live_gate when public_url is reachable. Retarget when LAN/tunnel changes \u2014 same family as live-gate-target.json.",
+  "updated_utc": "2026-12-06T23:05:05Z",
+  "source": "equinox_roadmap_permanent_links.py"
+}
