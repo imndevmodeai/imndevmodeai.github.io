@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Live Gate phone coach + Equinox roadmap API (thought viewer /live-gate, /api/live_gate)</title>
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"></head>
+<body style="font-family:system-ui,sans-serif;background:#0e1420;color:#e6edf6;padding:1.5rem">
+<p id="msg">Opening Live Gate phone coach + Equinox roadmap API (thought viewer /live-gate, /api/live_gate)&hellip;</p>
+<script>
+var FALLBACK = "https://bizarre-clerk-potter-dodge.trycloudflare.com", PATH = "/live-gate";
+var qs = new URLSearchParams(location.search);
+if (qs.get("k")) { try { localStorage.setItem("arche_k", qs.get("k")); } catch (e) {} }
+var k = qs.get("k"); try { k = k || localStorage.getItem("arche_k"); } catch (e) {}
+function go(origin) {
+  origin = String(origin || FALLBACK || "").replace(/\/$/, "");
+  if (!origin) { document.getElementById("msg").textContent = "Live Gate phone coach + Equinox roadmap API (thought viewer /live-gate, /api/live_gate) is not running right now. Send /status or /restart tunnels on Telegram."; return; }
+  location.replace(origin + PATH + (k ? "?k=" + encodeURIComponent(k) : ""));
+}
+fetch("live_gate-target.json?cb=" + Date.now(), { cache: "no-store" })
+  .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+  .then(function (j) { go(j && j.public_url); })
+  .catch(function () { go(FALLBACK); });
+</script>
+<!-- permanent redirect; target regenerated 2026-12-07T04:45:56Z by arche_public_tunnels.py; the key is never stored in this repo -->
+</body></html>
