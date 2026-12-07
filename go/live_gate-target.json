@@ -1,7 +1,7 @@
 {
-  "public_url": "",
+  "public_url": "https://shake-sets-ericsson-belle.trycloudflare.com",
   "path": "/live-gate",
-  "status": "down",
-  "updated_utc": "2026-12-07T13:32:12Z",
+  "status": "up",
+  "updated_utc": "2026-12-07T13:33:28Z",
   "service": "live_gate"
 }

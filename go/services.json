@@ -1,14 +1,14 @@
 {
-  "updated_utc": "2026-12-07T13:32:12Z",
+  "updated_utc": "2026-12-07T13:33:28Z",
   "services": {
     "mapper": {
       "redirect": "https://imndevmodeai.github.io/go/mapper.html",
-      "status": "down",
+      "status": "up",
       "path": "/mapper"
     },
     "live_gate": {
       "redirect": "https://imndevmodeai.github.io/go/live_gate.html",
-      "status": "down",
+      "status": "up",
       "path": "/live-gate"
     },
     "stripchat": {
@@ -28,15 +28,15 @@
     },
     "hunt_coach": {
       "redirect": "https://imndevmodeai.github.io/dutch-settlement.html",
-      "status": "unreachable"
+      "status": "up"
     },
     "aaron_catalog": {
       "redirect": "https://imndevmodeai.github.io/aaron.html",
-      "status": "unreachable"
+      "status": "up"
     },
     "portfolio_live": {
       "redirect": "https://imndevmodeai.github.io/portfolio/",
-      "status": "unreachable"
+      "status": "up"
     }
   }
 }
