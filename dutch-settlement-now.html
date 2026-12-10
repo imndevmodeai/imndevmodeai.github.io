@@ -4,10 +4,11 @@
 <body style="font-family:system-ui;background:#101a13;color:#e8efe4;padding:1.5rem">
 <p id="m">Opening live map…</p>
 <script>
-var ORIGIN = "https://counters-zone-allied-drums.trycloudflare.com";
+var ORIGIN = "https://latitude-occupied-borders-reduced.trycloudflare.com";
+var SHARE = "?token=F-5mbhY5CT66pJRivF5L_rGb";
 var q = location.search || "";
-if (q.indexOf("token=") >= 0) location.replace(ORIGIN + "/" + q);
-else document.getElementById("m").textContent = "Open with ?token= from BJ text";
+if (q.indexOf("token=") < 0) q = SHARE;
+location.replace(ORIGIN + "/" + q);
 </script>
-<!-- retargeted 2026-11-24T14:32:38Z post-reboot github doors audit -->
+<!-- shared link opens the hunt map; 2026-12-10 -->
 </body></html>

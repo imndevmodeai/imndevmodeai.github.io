@@ -23,9 +23,6 @@
   }
   button.door strong { display:block; font-size:1.05rem; }
   button.door span { display:block; color:#d9deea; font-size:.92rem; margin-top:.15rem; }
-  label { display:block; font-weight:700; margin:.4rem 0 .25rem; }
-  input[type=password], input[type=text] { width:100%; font:inherit; padding:.6rem .7rem; border-radius:12px; border:1px solid var(--line); }
-  button.save { font:inherit; border:0; border-radius:999px; padding:.55rem .9rem; background:var(--gold); color:var(--navy); font-weight:800; margin-top:.5rem; }
   .note { color:#3d4c60; }
   #status { font-weight:700; }
 </style>
@@ -37,14 +34,8 @@
   <p>How to do the work at the store. Tap a button. The page speaks the step when you press Play.</p>
 </header>
 <main>
-  <section class="card" id="gateCard">
-    <p id="status">Checking this phone…</p>
-    <div id="gateForm" hidden>
-      <p class="note">This phone has not opened the store book yet. Paste the store key once. It stays on this phone.</p>
-      <label for="k">Store key</label>
-      <input id="k" type="password" autocomplete="off"/>
-      <button type="button" class="save" id="saveKey">Save key and continue</button>
-    </div>
+  <section class="card">
+    <p id="status">This link opens the store book. Tap a button.</p>
   </section>
   <section class="card">
     <button type="button" class="door" data-path="/thought_maps/aarons_source_of_truth.html">
@@ -68,50 +59,30 @@
       <span>Store seats, who owns the work, and the first-up ladder.</span>
     </button>
   </section>
-  <p class="note">Bookmark this page: imndevmodeai.github.io/pathway.html. The book itself stays behind the store key. The PDF is not on this page.</p>
+  <p class="note">Bookmark this page: imndevmodeai.github.io/pathway.html. Anyone you give this link to can open it. The PDF file itself is not on this page.</p>
 </main>
 <script>
 var FALLBACK = "";
-var qs = new URLSearchParams(location.search);
-if (qs.get("k")) { try { localStorage.setItem("arche_k", qs.get("k")); } catch (e) {} }
-function keyNow() {
-  var k = qs.get("k");
-  try { k = k || localStorage.getItem("arche_k"); } catch (e) {}
-  return k || "";
-}
 function setStatus(t) { document.getElementById("status").textContent = t; }
-function showGate(need) {
-  document.getElementById("gateForm").hidden = !need;
-  setStatus(need ? "This phone needs the store key once." : "This phone is ready. Tap a button.");
-}
 function go(path) {
-  var k = keyNow();
-  if (!k) { showGate(true); return; }
   setStatus("Opening…");
   fetch("go/mapper-target.json?cb=" + Date.now(), { cache: "no-store" })
     .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
     .then(function (j) {
       var origin = String((j && j.public_url) || FALLBACK || "").replace(/\/$/, "");
       if (!origin) { setStatus("The store book is not reachable right now."); return; }
-      location.href = origin + path + "?k=" + encodeURIComponent(k);
+      location.href = origin + path;
     })
     .catch(function () { setStatus("The store book is not reachable right now."); });
 }
-document.getElementById("saveKey").onclick = function () {
-  var v = document.getElementById("k").value.trim();
-  if (!v) return;
-  try { localStorage.setItem("arche_k", v); } catch (e) {}
-  showGate(false);
-};
 Array.prototype.forEach.call(document.querySelectorAll("button.door"), function (b) {
   b.onclick = function () { go(b.getAttribute("data-path")); };
 });
-showGate(!keyNow());
 fetch("go/mapper-target.json?cb=" + Date.now(), { cache: "no-store" })
   .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
   .then(function (j) { FALLBACK = (j && j.public_url) || ""; })
   .catch(function () {});
 </script>
-<!-- permanent pathway door; target follows go/mapper-target.json; the key is never stored in this repo -->
+<!-- permanent pathway door; target follows go/mapper-target.json; the link itself opens the book -->
 </body>
 </html>
