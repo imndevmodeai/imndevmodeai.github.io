@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="robots" content="noindex"/>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<title>Aaron's Dowagiac — Pathway</title>
+<style>
+  :root { --ink:#142033; --paper:#f3eee4; --card:#fffdf8; --line:#ddcfb2; --navy:#0c2340; --gold:#e2b657; }
+  * { box-sizing:border-box; }
+  html { font-size:18px; }
+  body { margin:0; color:var(--ink); background:var(--paper); font-family:"Segoe UI",system-ui,sans-serif; line-height:1.4; }
+  header, main { max-width:28rem; margin:0 auto; }
+  header { background:var(--navy); color:#f7f3ea; padding:1rem 1rem .9rem; }
+  header h1 { font-family:Georgia,serif; font-size:1.7rem; line-height:1.05; margin:.15rem 0; }
+  .eyebrow { letter-spacing:.14em; text-transform:uppercase; color:var(--gold); font-size:.72rem; font-weight:700; margin:0; }
+  main { padding:.8rem .8rem 2rem; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:.9rem; margin:.7rem 0; }
+  button.door {
+    display:block; width:100%; font:inherit; border:0; border-radius:14px; padding:.9rem .8rem;
+    background:var(--navy); color:#f7f3ea; text-align:left; margin:.45rem 0; min-height:3.4rem;
+  }
+  button.door strong { display:block; font-size:1.05rem; }
+  button.door span { display:block; color:#d9deea; font-size:.92rem; margin-top:.15rem; }
+  label { display:block; font-weight:700; margin:.4rem 0 .25rem; }
+  input[type=password], input[type=text] { width:100%; font:inherit; padding:.6rem .7rem; border-radius:12px; border:1px solid var(--line); }
+  button.save { font:inherit; border:0; border-radius:999px; padding:.55rem .9rem; background:var(--gold); color:var(--navy); font-weight:800; margin-top:.5rem; }
+  .note { color:#3d4c60; }
+  #status { font-weight:700; }
+</style>
+</head>
+<body>
+<header>
+  <p class="eyebrow">Aaron's Dowagiac</p>
+  <h1>Pathway</h1>
+  <p>How to do the work at the store. Tap a button. The page speaks the step when you press Play.</p>
+</header>
+<main>
+  <section class="card" id="gateCard">
+    <p id="status">Checking this phone…</p>
+    <div id="gateForm" hidden>
+      <p class="note">This phone has not opened the store book yet. Paste the store key once. It stays on this phone.</p>
+      <label for="k">Store key</label>
+      <input id="k" type="password" autocomplete="off"/>
+      <button type="button" class="save" id="saveKey">Save key and continue</button>
+    </div>
+  </section>
+  <section class="card">
+    <button type="button" class="door" data-path="/thought_maps/aarons_source_of_truth.html">
+      <strong>Today's work</strong>
+      <span>Start of day, through the day, and close. Play, pause, and check the step off.</span>
+    </button>
+    <button type="button" class="door" data-path="/thought_maps/aarons_source_of_truth.html">
+      <strong>A person's day</strong>
+      <span>Open B.J., Dave, Tara, Kayden, or a seat, then follow that person's steps.</span>
+    </button>
+    <button type="button" class="door" data-path="/thought_maps/aarons_role_duties.html">
+      <strong>Ask how to do this</strong>
+      <span>Open the duty sheet, then ask the process. The answer is one cited step.</span>
+    </button>
+    <button type="button" class="door" data-path="/thought_maps/aarons_skill_up.html">
+      <strong>Practice one step</strong>
+      <span>Pick the seat and the process. The page shows that one step, or says it is not in the manual.</span>
+    </button>
+    <button type="button" class="door" data-path="/thought_maps/aarons_dowagiac_store.html">
+      <strong>Who does what</strong>
+      <span>Store seats, who owns the work, and the first-up ladder.</span>
+    </button>
+  </section>
+  <p class="note">Bookmark this page: imndevmodeai.github.io/pathway.html. The book itself stays behind the store key. The PDF is not on this page.</p>
+</main>
+<script>
+var FALLBACK = "";
+var qs = new URLSearchParams(location.search);
+if (qs.get("k")) { try { localStorage.setItem("arche_k", qs.get("k")); } catch (e) {} }
+function keyNow() {
+  var k = qs.get("k");
+  try { k = k || localStorage.getItem("arche_k"); } catch (e) {}
+  return k || "";
+}
+function setStatus(t) { document.getElementById("status").textContent = t; }
+function showGate(need) {
+  document.getElementById("gateForm").hidden = !need;
+  setStatus(need ? "This phone needs the store key once." : "This phone is ready. Tap a button.");
+}
+function go(path) {
+  var k = keyNow();
+  if (!k) { showGate(true); return; }
+  setStatus("Opening…");
+  fetch("go/mapper-target.json?cb=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+    .then(function (j) {
+      var origin = String((j && j.public_url) || FALLBACK || "").replace(/\/$/, "");
+      if (!origin) { setStatus("The store book is not reachable right now."); return; }
+      location.href = origin + path + "?k=" + encodeURIComponent(k);
+    })
+    .catch(function () { setStatus("The store book is not reachable right now."); });
+}
+document.getElementById("saveKey").onclick = function () {
+  var v = document.getElementById("k").value.trim();
+  if (!v) return;
+  try { localStorage.setItem("arche_k", v); } catch (e) {}
+  showGate(false);
+};
+Array.prototype.forEach.call(document.querySelectorAll("button.door"), function (b) {
+  b.onclick = function () { go(b.getAttribute("data-path")); };
+});
+showGate(!keyNow());
+fetch("go/mapper-target.json?cb=" + Date.now(), { cache: "no-store" })
+  .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+  .then(function (j) { FALLBACK = (j && j.public_url) || ""; })
+  .catch(function () {});
+</script>
+<!-- permanent pathway door; target follows go/mapper-target.json; the key is never stored in this repo -->
+</body>
+</html>
