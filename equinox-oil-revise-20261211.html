@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>2011 Equinox — revised hypotheses after 2000 RPM smoke</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:42rem;margin:1.25rem auto;padding:0 1rem;line-height:1.45;color:#111}
+h1{font-size:1.25rem} h2{font-size:1.1rem;margin-top:1.4rem}
+table{border-collapse:collapse;width:100%;font-size:0.92rem}
+th,td{border:1px solid #ccc;padding:0.4rem;vertical-align:top;text-align:left}
+th{background:#f3f4f6}
+.warn{color:#9a3412;font-weight:600}
+a{word-break:break-all}
+</style>
+</head>
+<body>
+<h1>2011 Equinox 3.0L — revised rank after the 2,000 RPM smoke start</h1>
+<p>Friday, December 11, 2026, 2:04 AM Eastern. ArchE garage pack for B.J. Lewis.</p>
+<p class="warn">Do not hard-drive. Do not flash. Do not repeat a 30-second hold at 2,000 RPM to watch the smoke again.</p>
+
+<h2>What changed</h2>
+<p>The last start was rabbited to about 2,000 RPM, held about 30 seconds, then dropped back down. A lot of smoke came out of the exhaust. That is Tier A from the Keyholder. Smoke color was not named.</p>
+<p>The November 25 Scanner CSV is still the only Saved Document on disk. Continuous oil-pressure PIDs stayed at 0.0 psi. That is a dead channel, not a measured zero. The low-pressure switch cleared after start. The dash light stayed Off in that cold Park log.</p>
+
+<h2>3. Ranked hypotheses</h2>
+<table>
+<tr><th>Rank</th><th>Hypothesis</th><th>Tier</th><th>Fit</th></tr>
+<tr><td>H1</td><td>Real low oil pressure under load</td><td>B until mechanical gauge</td><td>Still first. Light + metal under load. Smoke is not a PSI reading. Cold switch-clear does not kill hot loaded pressure.</td></tr>
+<tr><td>H2</td><td>SHLA / lifter gallery restriction, TSB 10-06-01-003C</td><td>B platform prior</td><td>Best chronic-tick prior. Wrong or look-alike filter debris.</td></tr>
+<tr><td>H7</td><td>Oil burn: PCV orifice/baffle, valve seals, rings, oil in intake</td><td>B until color, plugs, PCV look</td><td>New smoke lead. Lot of smoke at a 2,000 RPM hold fits oily blue-gray burn if that is the color.</td></tr>
+<tr><td>H8</td><td>Color still unknown: cold steam, coolant white/sweet, or rich black</td><td>B observation</td><td>Cold start can look smoky. Name color on a gentle idle only.</td></tr>
+<tr><td>H3</td><td>False oil-pressure switch with separate tick</td><td>B</td><td>Only after gauge proves pressure good.</td></tr>
+<tr><td>H5</td><td>VVT solenoid / phaser oil control</td><td>B</td><td>Tick / cam codes. Cold cam error stayed small.</td></tr>
+<tr><td>H4</td><td>Timing chain / tensioner, bulletin 12-06-01-009 family</td><td>B</td><td>Rattle and correlation codes more classic than smoke.</td></tr>
+<tr><td>H6</td><td>Unrelated limp DTC</td><td>C until codes copied</td><td>Earlier limp only.</td></tr>
+</table>
+<p>Lead: kill or confirm H1 first. H7 is the smoke lead beside H2. Do not lead with a flash tune.</p>
+
+<h2>4. Instrument plan</h2>
+<ol>
+<li>Dipstick again if the car has been run since FULL was recorded. FULL does not kill H1. FULL makes overfill a weaker smoke cause.</li>
+<li>Next start: gentle idle. Report smoke color, smell, and whether it clears in under a minute.</li>
+<li>Oil light ON or OFF while the tick is present.</li>
+<li>Optional short Scanner idle log as a Telegram Document. Include fuel trims, O2, misfire counters if listed, and codes. Do not invent PSI from the dead pressure channels.</li>
+<li>Mechanical gauge when the loaner kit is in hand. GM hot minimums: 10 psi idle, 20 psi at 2,000 RPM, rising with RPM. Switch sits behind the alternator; sandwich adapter at the filter is the easier gauge path when it fits.</li>
+<li>If smoke is blue-gray: plug look and PCV orifice/baffle inspection. Do not enlarge the PCV orifice.</li>
+</ol>
+
+<h2>Clickable files</h2>
+<ul>
+<li><a href="https://imndevmodeai.github.io/equinox-oil-revise-20261211.html">This revision page</a></li>
+<li><a href="https://imndevmodeai.github.io/equinox-oil-log-read-20261211.html">December 11 Scanner log read</a></li>
+<li><a href="https://imndevmodeai.github.io/equinox-oil-roadmap.html">Equinox oil-pressure roadmap</a></li>
+<li><a href="https://imndevmodeai.github.io/live-gate.html">Live Gate coach door</a></li>
+<li><a href="https://static.nhtsa.gov/odi/tsbs/2013/SB-10053866-5182.pdf">NHTSA bulletin 10-06-01-003C</a></li>
+<li><a href="https://www.hptuners.com/downloads/">HP Tuners VCM Suite downloads</a></li>
+</ul>
+</body>
+</html>
