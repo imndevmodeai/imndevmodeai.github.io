@@ -1,7 +1,7 @@
 {
-  "public_url": "",
+  "public_url": "https://staff-jacket-homework-orange.trycloudflare.com",
   "path": "/live-gate",
-  "status": "down",
-  "updated_utc": "2026-12-12T02:15:16Z",
+  "status": "up",
+  "updated_utc": "2026-12-12T02:16:00Z",
   "service": "live_gate"
 }
