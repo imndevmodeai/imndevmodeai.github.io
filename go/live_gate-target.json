@@ -1,7 +1,7 @@
 {
-  "public_url": "",
+  "public_url": "https://mixer-mercury-reel-jewellery.trycloudflare.com",
   "path": "/live-gate",
-  "status": "down",
-  "updated_utc": "2026-12-12T07:37:37Z",
+  "status": "up",
+  "updated_utc": "2026-12-12T07:39:06Z",
   "service": "live_gate"
 }
