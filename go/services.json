@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-13T09:25:06Z",
+  "updated_utc": "2026-12-13T09:53:40Z",
   "services": {
     "mapper": {
       "redirect": "https://imndevmodeai.github.io/go/mapper.html",
@@ -13,7 +13,7 @@
     },
     "stripchat": {
       "redirect": "https://imndevmodeai.github.io/go/stripchat.html",
-      "status": "up",
+      "status": "down",
       "path": "/stripchat"
     },
     "chat": {
