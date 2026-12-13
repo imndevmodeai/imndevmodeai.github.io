@@ -83,6 +83,12 @@
 <script>
 var FALLBACK = "";
 function setStatus(t) { document.getElementById("status").textContent = t; }
+function gateKey() {
+  var qs = new URLSearchParams(location.search);
+  if (qs.get("k")) { try { localStorage.setItem("arche_k", qs.get("k")); } catch (e) {} }
+  var k = qs.get("k"); try { k = k || localStorage.getItem("arche_k"); } catch (e) {}
+  return k || "";
+}
 function go(path) {
   setStatus("Opening…");
   fetch("go/mapper-target.json?cb=" + Date.now(), { cache: "no-store" })
@@ -90,7 +96,9 @@ function go(path) {
     .then(function (j) {
       var origin = String((j && j.public_url) || FALLBACK || "").replace(/\/$/, "");
       if (!origin) { setStatus("The store book is not reachable right now."); return; }
-      location.href = origin + path;
+      var k = gateKey();
+      var sep = path.indexOf("?") >= 0 ? "&" : "?";
+      location.href = origin + path + (k ? sep + "k=" + encodeURIComponent(k) : "");
     })
     .catch(function () { setStatus("The store book is not reachable right now."); });
 }
