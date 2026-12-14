@@ -38,6 +38,10 @@
     <p id="status">This link opens the store book. Tap a button.</p>
   </section>
   <section class="card">
+    <button type="button" class="door" data-path="/thought_maps/arche_store_chat.html">
+      <strong>Store Chat</strong>
+      <span>Phone-style chat with ArchE. Pathway rules, this store's practice, and first-time keystrokes — with sources.</span>
+    </button>
     <button type="button" class="door" data-path="/thought_maps/arche_floor_coach.html">
       <strong>Floor coach</strong>
       <span>Type or speak a work question. Get plain steps and a checklist you can check off.</span>
@@ -83,12 +87,6 @@
 <script>
 var FALLBACK = "";
 function setStatus(t) { document.getElementById("status").textContent = t; }
-function gateKey() {
-  var qs = new URLSearchParams(location.search);
-  if (qs.get("k")) { try { localStorage.setItem("arche_k", qs.get("k")); } catch (e) {} }
-  var k = qs.get("k"); try { k = k || localStorage.getItem("arche_k"); } catch (e) {}
-  return k || "";
-}
 function go(path) {
   setStatus("Opening…");
   fetch("go/mapper-target.json?cb=" + Date.now(), { cache: "no-store" })
@@ -96,9 +94,7 @@ function go(path) {
     .then(function (j) {
       var origin = String((j && j.public_url) || FALLBACK || "").replace(/\/$/, "");
       if (!origin) { setStatus("The store book is not reachable right now."); return; }
-      var k = gateKey();
-      var sep = path.indexOf("?") >= 0 ? "&" : "?";
-      location.href = origin + path + (k ? sep + "k=" + encodeURIComponent(k) : "");
+      location.href = origin + path;
     })
     .catch(function () { setStatus("The store book is not reachable right now."); });
 }
