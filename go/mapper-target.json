@@ -1,7 +1,7 @@
 {
-  "public_url": "",
+  "public_url": "https://template-clock-solar-destiny.trycloudflare.com",
   "path": "/mapper",
-  "status": "down",
-  "updated_utc": "2026-12-14T02:47:25Z",
+  "status": "up",
+  "updated_utc": "2026-12-14T02:48:04Z",
   "service": "mapper"
 }
