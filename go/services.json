@@ -1,9 +1,9 @@
 {
-  "updated_utc": "2026-12-13T17:59:24Z",
+  "updated_utc": "2026-12-14T02:47:25Z",
   "services": {
     "mapper": {
       "redirect": "https://imndevmodeai.github.io/go/mapper.html",
-      "status": "unverified",
+      "status": "down",
       "path": "/mapper"
     },
     "live_gate": {
