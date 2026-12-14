@@ -1,7 +1,7 @@
 {
-  "public_url": "",
+  "public_url": "https://movies-lakes-loops-streaming.trycloudflare.com",
   "path": "/",
-  "status": "down (local service not running)",
-  "updated_utc": "2026-12-14T10:02:10Z",
+  "status": "unverified",
+  "updated_utc": "2026-12-14T10:57:07Z",
   "service": "ws"
 }
