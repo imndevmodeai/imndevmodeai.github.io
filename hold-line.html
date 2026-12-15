@@ -1,31 +1,6 @@
 <!doctype html>
 <html lang="en">
 <head>
-<script>
-/* ArchE Coach Pages shell — HTML permanent on GitHub Pages; API follows go/mapper-target.json */
-window.HOLD_LINE_FALLBACK_ORIGIN = "https://lace-distant-lands-kenny.trycloudflare.com";
-window.HOLD_LINE_API_ORIGIN = window.HOLD_LINE_FALLBACK_ORIGIN;
-(function(){
-  function setOrigin(o) {
-    window.HOLD_LINE_API_ORIGIN = String(o || window.HOLD_LINE_FALLBACK_ORIGIN).replace(/\/$/, "");
-  }
-  fetch("go/mapper-target.json?cb=" + Date.now(), {cache:"no-store"})
-    .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
-    .then(function(j){ setOrigin(j && j.public_url); })
-    .catch(function(){ setOrigin(window.HOLD_LINE_FALLBACK_ORIGIN); });
-  var _fetch = window.fetch.bind(window);
-  window.fetch = function(input, init) {
-    var url = (typeof input === "string") ? input : (input && input.url) || "";
-    if (url.indexOf("/thought_maps/") === 0) {
-      url = window.HOLD_LINE_API_ORIGIN + url;
-      if (typeof input === "string") input = url;
-      else input = new Request(url, input);
-    }
-    return _fetch(input, init);
-  };
-})();
-</script>
-
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="robots" content="noindex"/>
@@ -185,10 +160,28 @@ window.HOLD_LINE_API_ORIGIN = window.HOLD_LINE_FALLBACK_ORIGIN;
   }
   .pill.ok { background: rgba(47,191,113,0.15); color: #7dffb4; }
   .pill.warn { background: rgba(240,180,41,0.18); color: #ffd56a; }
+  .speak-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0 0 0.65rem;
+  }
+  button.speak {
+    background: #1f3a5c;
+    color: #dce9ff;
+    border: 1px solid #3a5f8c;
+    font-size: 0.88rem;
+    font-weight: 700;
+    padding: 0.55rem 0.85rem;
+    border-radius: 0.65rem;
+    min-height: 2.6rem;
+  }
+  button.speak.live { background: #2a5a3a; border-color: #3f8a55; }
   .answer {
     font-size: 1.08rem;
-    line-height: 1.45;
+    line-height: 1.5;
     white-space: pre-wrap;
+    letter-spacing: 0.01em;
   }
   .steps {
     margin: 0.75rem 0 0;
@@ -368,6 +361,48 @@ window.HOLD_LINE_API_ORIGIN = window.HOLD_LINE_FALLBACK_ORIGIN;
       '<p class="empty" style="margin-top:0.4rem;">Check Wi‑Fi, hard-refresh, or ask the GM. Your question was not lost if the timer was still running — try once more.</p>';
   }
 
+  var speakUtter = null;
+
+  function stopSpeak() {
+    try {
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+    } catch (e) {}
+    speakUtter = null;
+    var btn = document.getElementById("speakBtn");
+    if (btn) {
+      btn.classList.remove("live");
+      btn.textContent = "Play spoken answer";
+    }
+  }
+
+  function playSpeak(text) {
+    if (!window.speechSynthesis) {
+      OUT.insertAdjacentHTML(
+        "afterbegin",
+        '<p class="empty">This phone browser has no spoken playback. Read the steps on screen.</p>'
+      );
+      return;
+    }
+    stopSpeak();
+    var clean = String(text || "")
+      .replace(/\*\*/g, "")
+      .replace(/`/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!clean) return;
+    speakUtter = new SpeechSynthesisUtterance(clean);
+    speakUtter.rate = 0.95;
+    speakUtter.pitch = 1;
+    speakUtter.onend = function () { stopSpeak(); };
+    speakUtter.onerror = function () { stopSpeak(); };
+    var btn = document.getElementById("speakBtn");
+    if (btn) {
+      btn.classList.add("live");
+      btn.textContent = "Stop speaking";
+    }
+    window.speechSynthesis.speak(speakUtter);
+  }
+
   function renderCoach(body, wallMs, label) {
     var intel = body.intelligence || {};
     var steps = body.keystroke_steps || body.checklist || [];
@@ -379,8 +414,12 @@ window.HOLD_LINE_API_ORIGIN = window.HOLD_LINE_FALLBACK_ORIGIN;
     if (body.family) html += '<span class="pill">' + esc(body.family) + "</span>";
     if ((body.process || {}).id) html += '<span class="pill">' + esc(body.process.id) + "</span>";
     html += "</div>";
+    html += '<div class="speak-bar">';
+    html += '<button type="button" class="speak" id="speakBtn">Play spoken answer</button>';
+    html += '<button type="button" class="secondary" id="stopSpeakBtn" style="min-height:2.6rem;padding:0.55rem 0.85rem;border-radius:0.65rem;">Stop</button>';
+    html += "</div>";
     html += '<p class="eyebrow" style="margin:0 0 0.35rem;letter-spacing:0.12em;text-transform:uppercase;font-size:0.68rem;font-weight:700;color:#7eb0ff;">ArchE Coach</p>';
-    html += '<div class="answer">' + esc(full || "No answer.") + "</div>";
+    html += '<div class="answer" id="answerText">' + esc(full || "No answer.") + "</div>";
     if (steps.length) {
       html += '<ol class="steps">';
       steps.slice(0, 14).forEach(function (row, i) {
@@ -395,6 +434,18 @@ window.HOLD_LINE_API_ORIGIN = window.HOLD_LINE_FALLBACK_ORIGIN;
       html += '<p class="src"><strong>Authority:</strong> ' + esc(auth.line) + "</p>";
     }
     OUT.innerHTML = html;
+    var speakBtn = document.getElementById("speakBtn");
+    var stopBtn = document.getElementById("stopSpeakBtn");
+    if (speakBtn) {
+      speakBtn.addEventListener("click", function () {
+        if (speakBtn.classList.contains("live")) {
+          stopSpeak();
+          return;
+        }
+        playSpeak(full);
+      });
+    }
+    if (stopBtn) stopBtn.addEventListener("click", stopSpeak);
   }
 
   function renderPathway(body, wallMs) {
