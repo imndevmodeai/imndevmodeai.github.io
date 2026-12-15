@@ -1,7 +1,8 @@
 {
-  "public_url": "",
+  "public_url": "https://wiring-install-bargain-web.trycloudflare.com",
   "path": "/mapper",
-  "status": "down",
-  "updated_utc": "2026-12-15T21:21:48Z",
-  "service": "mapper"
+  "status": "up",
+  "updated_utc": "2026-12-15T21:21:55Z",
+  "service": "mapper",
+  "hold_line_path": "/thought_maps/arche_hold_line.html"
 }

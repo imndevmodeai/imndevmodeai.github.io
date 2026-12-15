@@ -4,7 +4,7 @@
 
 <script>
 /* Hold Line Pages shell — HTML is permanent on GitHub Pages; API follows go/mapper-target.json */
-window.HOLD_LINE_FALLBACK_ORIGIN = "https://remote-restoration-andale-received.trycloudflare.com";
+window.HOLD_LINE_FALLBACK_ORIGIN = "https://wiring-install-bargain-web.trycloudflare.com";
 window.HOLD_LINE_API_ORIGIN = window.HOLD_LINE_FALLBACK_ORIGIN;
 (function(){
   function setOrigin(o) {
@@ -209,12 +209,12 @@ window.HOLD_LINE_API_ORIGIN = window.HOLD_LINE_FALLBACK_ORIGIN;
 <header>
   <p class="eyebrow">Aaron's Dowagiac · F909</p>
   <h1>Hold Line</h1>
-  <p class="sub">Customer on hold. Ask the work question. Get the next right steps before you take them back off hold.</p>
+  <p class="sub">Customer on hold. Ask the work question. ArchE walks you through how to do it — depth over speed.</p>
   <div class="budget" id="budget">
     <div class="dot" aria-hidden="true"></div>
     <div>
       <strong id="timer">0.0s</strong>
-      <span> · hold budget ~45s · first answer aims under 3s</span>
+      <span> · hold budget ~45s · ArchE coach walkthrough (may take a few seconds)</span>
     </div>
   </div>
 </header>
@@ -325,24 +325,23 @@ window.HOLD_LINE_API_ORIGIN = window.HOLD_LINE_FALLBACK_ORIGIN;
     var steps = body.keystroke_steps || body.checklist || [];
     var sayNow = (body.say_now || "").trim();
     var full = (body.reply || body.lead || "").trim();
+    var mode = intel.mode || "scaffold";
     var html = '<div class="meta">';
     html += '<span class="pill ok">' + esc((wallMs / 1000).toFixed(2)) + "s wall</span>";
-    html += '<span class="pill">' + esc(intel.mode || "scaffold") + "</span>";
+    html += '<span class="pill">' + esc(mode) + "</span>";
     if (intel.cache_hit) html += '<span class="pill ok">cache</span>';
     if (body.family) html += '<span class="pill">' + esc(body.family) + "</span>";
     if ((body.process || {}).id) html += '<span class="pill">' + esc(body.process.id) + "</span>";
     html += "</div>";
-    if (sayNow) {
-      html += '<p class="eyebrow" style="margin:0 0 0.35rem;letter-spacing:0.12em;text-transform:uppercase;font-size:0.68rem;font-weight:700;color:#7eb0ff;">Say / do first</p>';
-      html += '<div class="answer" style="font-size:1.18rem;font-weight:600;">' + esc(sayNow) + "</div>";
-      if (full && full !== sayNow) {
-        html += '<p class="eyebrow" style="margin:0.85rem 0 0.35rem;letter-spacing:0.12em;text-transform:uppercase;font-size:0.68rem;font-weight:700;color:#9eb0c8;">Full coach</p>';
-        html += '<div class="answer" style="font-size:0.98rem;color:#c5d6ef;">' + esc(full) + "</div>";
-      }
-    } else {
-      html += '<div class="answer">' + esc(full || "No answer.") + "</div>";
+    html += '<p class="eyebrow" style="margin:0 0 0.35rem;letter-spacing:0.12em;text-transform:uppercase;font-size:0.68rem;font-weight:700;color:#7eb0ff;">ArchE coach — walkthrough</p>';
+    html += '<div class="answer">' + esc(full || "No answer.") + "</div>";
+    if (sayNow && sayNow !== full) {
+      html += '<p class="eyebrow" style="margin:0.85rem 0 0.35rem;letter-spacing:0.12em;text-transform:uppercase;font-size:0.68rem;font-weight:700;color:#9eb0c8;">Off-hold first line</p>';
+      html += '<div class="answer" style="font-size:0.95rem;color:#c5d6ef;">' + esc(sayNow) + "</div>";
     }
-    if (steps.length) {
+    // Only show step list when ArchE reply did not already walk the steps
+    var replyHasSteps = /\n\s*1[\.\)]\s+/.test(full) || /\n1\.\s+/.test(full);
+    if (steps.length && !replyHasSteps) {
       html += '<ol class="steps">';
       steps.forEach(function (row, i) {
         var text = typeof row === "string" ? row : (row.do || row.text || row.title || "");
@@ -376,7 +375,8 @@ window.HOLD_LINE_API_ORIGIN = window.HOLD_LINE_FALLBACK_ORIGIN;
     var url = "/thought_maps/store_chat_ask?" + new URLSearchParams({
       q: q,
       who: SEAT.value,
-      name: NAME.value || "Teammate"
+      name: NAME.value || "Teammate",
+      use_llm: "1"
     }).toString();
     var started = performance.now();
     fetch(url, { cache: "no-store" })
