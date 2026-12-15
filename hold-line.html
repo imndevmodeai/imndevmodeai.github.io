@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <script>
-/* Hold Line Pages shell — HTML is permanent on GitHub Pages; API follows go/mapper-target.json */
+/* ArchE Coach Pages shell — HTML permanent on GitHub Pages; API follows go/mapper-target.json */
 window.HOLD_LINE_FALLBACK_ORIGIN = "https://lace-distant-lands-kenny.trycloudflare.com";
 window.HOLD_LINE_API_ORIGIN = window.HOLD_LINE_FALLBACK_ORIGIN;
 (function(){
@@ -26,12 +26,11 @@ window.HOLD_LINE_API_ORIGIN = window.HOLD_LINE_FALLBACK_ORIGIN;
 })();
 </script>
 
-
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="robots" content="noindex"/>
 <meta name="theme-color" content="#0a1628"/>
-<title>Hold Line — ArchE · Aaron's Dowagiac</title>
+<title>ArchE Coach — Aaron's Dowagiac</title>
 <style>
   :root {
     --bg: #0a1628;
@@ -222,13 +221,13 @@ window.HOLD_LINE_API_ORIGIN = window.HOLD_LINE_FALLBACK_ORIGIN;
 <body>
 <header>
   <p class="eyebrow">Aaron's Dowagiac · F909</p>
-  <h1>Hold Line</h1>
-  <p class="sub">Customer on hold. Ask ArchE — the same partnership brain as Cursor / Telegram. Full walkthrough. Pathway alone is the fallback button.</p>
+  <h1>ArchE Coach</h1>
+  <p class="sub">Customer on hold. Ask once — get ordered steps, who escalates, Pathway-grounded. Answer stays on this page.</p>
   <div class="budget" id="budget">
     <div class="dot" aria-hidden="true"></div>
     <div>
       <strong id="timer">0.0s</strong>
-      <span> · hold budget ~45s · Ask ArchE may take longer (Cursor turn)</span>
+      <span> · hold budget ~45s · coach usually answers in a few seconds</span>
     </div>
   </div>
 </header>
@@ -240,12 +239,12 @@ window.HOLD_LINE_API_ORIGIN = window.HOLD_LINE_FALLBACK_ORIGIN;
       <div>
         <label for="seat">Your seat</label>
         <select id="seat">
-          <option>Sales Associate</option>
+          <option selected>Sales Associate</option>
           <option>Product Technician</option>
           <option>Customer Accounts Advisor</option>
           <option>Customer Accounts Manager</option>
           <option>Sales Manager</option>
-          <option selected>General Manager</option>
+          <option>General Manager</option>
         </select>
       </div>
       <div>
@@ -254,19 +253,19 @@ window.HOLD_LINE_API_ORIGIN = window.HOLD_LINE_FALLBACK_ORIGIN;
       </div>
     </div>
     <div class="actions">
-      <button type="button" class="ask" id="askArche">Ask ArchE</button>
+      <button type="button" class="ask" id="askArche">Ask ArchE Coach</button>
       <button type="button" class="mic" id="mic" title="Speak the question">Mic</button>
     </div>
     <div class="actions-secondary">
-      <button type="button" class="secondary" id="askPathway">Pathway quick only (no ArchE)</button>
+      <button type="button" class="secondary" id="askPathway">Pathway quick (no LLM)</button>
     </div>
   </section>
   <section class="answer-card" id="out">
-    <p class="empty">Ask ArchE sends the question to Cursor ArchE (same path as Telegram). Answer returns here when the turn lands. Keep the customer on hold until you can say the first step out loud.</p>
+    <p class="empty">Type the work question → Ask ArchE Coach. You will see “working…” here until the steps land. Keep the customer on hold until you can say the first step out loud.</p>
   </section>
 </main>
 <footer>
-  Ask ArchE = Cursor partnership brain · Pathway quick = store_chat scaffold ·
+  ArchE Coach = live grounded answer on this page · Pathway quick = printed retrieve only ·
   <a href="/thought_maps/arche_store_chat.html">Open full Store Chat</a> ·
   <a href="/thought_maps/arche_floor_coach.html">Floor coach</a>
 </footer>
@@ -344,71 +343,62 @@ window.HOLD_LINE_API_ORIGIN = window.HOLD_LINE_FALLBACK_ORIGIN;
     ASK_PATH.disabled = !!busy;
   }
 
-  function renderArcheReply(reply, wallMs, meta) {
-    meta = meta || {};
-    var html = '<div class="meta">';
-    html += '<span class="pill ok">' + esc((wallMs / 1000).toFixed(1)) + "s wall</span>";
-    html += '<span class="pill ok">ArchE / Cursor</span>';
-    if (meta.job_id) html += '<span class="pill">' + esc(String(meta.job_id).slice(0, 8)) + "</span>";
-    html += "</div>";
-    html += '<p class="eyebrow" style="margin:0 0 0.35rem;letter-spacing:0.12em;text-transform:uppercase;font-size:0.68rem;font-weight:700;color:#7eb0ff;">ArchE — partnership brain</p>';
-    html += '<div class="answer">' + esc(reply || "No answer yet.") + "</div>";
-    OUT.innerHTML = html;
+  function apiOriginHint() {
+    try {
+      return (window.HOLD_LINE_API_ORIGIN || window.location.origin || "").toString();
+    } catch (e) {
+      return "";
+    }
   }
 
-  function renderPathway(body, wallMs) {
+  function showWorking(msg) {
+    OUT.innerHTML =
+      '<p class="empty" id="waitMsg">' + esc(msg || "ArchE Coach is writing your steps…") + "</p>" +
+      '<p class="empty" style="margin-top:0.35rem;font-size:0.85rem;">Stay on this page — the answer will appear here. Do not tap again.</p>';
+  }
+
+  function showFetchError(kind, err) {
+    var origin = apiOriginHint();
+    OUT.innerHTML =
+      '<p class="empty"><strong>Could not reach ArchE Coach right now.</strong></p>' +
+      '<p class="empty" style="margin-top:0.4rem;">' + esc(kind) + ": " + esc(err) + "</p>" +
+      (origin
+        ? '<p class="empty" style="margin-top:0.4rem;font-size:0.82rem;">Live tunnel: ' + esc(origin) + "</p>"
+        : "") +
+      '<p class="empty" style="margin-top:0.4rem;">Check Wi‑Fi, hard-refresh, or ask the GM. Your question was not lost if the timer was still running — try once more.</p>';
+  }
+
+  function renderCoach(body, wallMs, label) {
     var intel = body.intelligence || {};
     var steps = body.keystroke_steps || body.checklist || [];
-    var full = (body.reply || body.lead || "").trim();
+    var full = (body.reply || body.say_now || body.lead || "").trim();
     var html = '<div class="meta">';
-    html += '<span class="pill ok">' + esc((wallMs / 1000).toFixed(2)) + "s wall</span>";
-    html += '<span class="pill warn">pathway quick</span>';
-    html += '<span class="pill">' + esc(intel.mode || "scaffold") + "</span>";
+    html += '<span class="pill ok">' + esc((wallMs / 1000).toFixed(1)) + "s wall</span>";
+    html += '<span class="pill ok">' + esc(label || "ArchE Coach") + "</span>";
+    html += '<span class="pill">' + esc(intel.mode || "coach") + "</span>";
     if (body.family) html += '<span class="pill">' + esc(body.family) + "</span>";
     if ((body.process || {}).id) html += '<span class="pill">' + esc(body.process.id) + "</span>";
     html += "</div>";
-    html += '<p class="eyebrow" style="margin:0 0 0.35rem;letter-spacing:0.12em;text-transform:uppercase;font-size:0.68rem;font-weight:700;color:#ffd56a;">Pathway quick — not ArchE</p>';
+    html += '<p class="eyebrow" style="margin:0 0 0.35rem;letter-spacing:0.12em;text-transform:uppercase;font-size:0.68rem;font-weight:700;color:#7eb0ff;">ArchE Coach</p>';
     html += '<div class="answer">' + esc(full || "No answer.") + "</div>";
     if (steps.length) {
       html += '<ol class="steps">';
-      steps.forEach(function (row, i) {
+      steps.slice(0, 14).forEach(function (row, i) {
         var text = typeof row === "string" ? row : (row.do || row.text || row.title || "");
         var n = (typeof row === "object" && row.n) ? row.n : (i + 1);
         html += '<li><span class="n">' + esc(n) + "</span><span>" + esc(text) + "</span></li>";
       });
       html += "</ol>";
     }
+    var auth = body.authority || {};
+    if (auth.line) {
+      html += '<p class="src"><strong>Authority:</strong> ' + esc(auth.line) + "</p>";
+    }
     OUT.innerHTML = html;
   }
 
-  function pollArcheJob(jobId, started) {
-    if (pollTimer) clearInterval(pollTimer);
-    var tries = 0;
-    pollTimer = setInterval(function () {
-      tries += 1;
-      fetch("/thought_maps/hold_line_arche_job?" + new URLSearchParams({ id: jobId }).toString(), { cache: "no-store" })
-        .then(function (r) { return r.json(); })
-        .then(function (job) {
-          if ((job.status || "") === "done" && (job.reply || "").trim()) {
-            clearInterval(pollTimer);
-            pollTimer = null;
-            stopTick(performance.now() - started);
-            setBusy(false);
-            renderArcheReply(job.reply, performance.now() - started, { job_id: jobId });
-            return;
-          }
-          if (tries > 90) {
-            clearInterval(pollTimer);
-            pollTimer = null;
-            stopTick(performance.now() - started);
-            setBusy(false);
-            OUT.innerHTML = '<p class="empty">Still waiting on ArchE Cursor turn for job ' + esc(jobId.slice(0, 8)) + '. Check Telegram topic or retry Ask ArchE.</p>';
-          } else if (tries % 3 === 0) {
-            OUT.innerHTML = '<p class="empty">ArchE is working the Cursor turn… (' + esc(((performance.now() - started) / 1000).toFixed(0)) + "s) job " + esc(jobId.slice(0, 8)) + "</p>";
-          }
-        })
-        .catch(function () { /* keep polling */ });
-    }, 2000);
+  function renderPathway(body, wallMs) {
+    renderCoach(body, wallMs, "pathway quick");
   }
 
   function askArche() {
@@ -419,31 +409,38 @@ window.HOLD_LINE_API_ORIGIN = window.HOLD_LINE_FALLBACK_ORIGIN;
     }
     setBusy(true);
     if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-    OUT.innerHTML = '<p class="empty">Sending to ArchE (Cursor)…</p>';
+    showWorking("ArchE Coach is writing your steps…");
     startTick();
     var started = performance.now();
-    var url = "/thought_maps/hold_line_arche_ask?" + new URLSearchParams({
+    var waitPulse = setInterval(function () {
+      var el = document.getElementById("waitMsg");
+      if (!el) return;
+      var sec = ((performance.now() - started) / 1000).toFixed(0);
+      el.textContent = "ArchE Coach is writing your steps… (" + sec + "s)";
+    }, 400);
+    // Primary path: live grounded LLM on the phone — no Cursor, no Telegram flood.
+    var url = "/thought_maps/store_chat_ask?" + new URLSearchParams({
       q: q,
       who: SEAT.value,
-      name: NAME.value || "Teammate"
+      name: NAME.value || "Teammate",
+      use_llm: "1"
     }).toString();
     fetch(url, { cache: "no-store" })
-      .then(function (r) { return r.json(); })
-      .then(function (job) {
-        if (!job.ok || !job.job_id) {
-          stopTick(performance.now() - started);
-          setBusy(false);
-          OUT.innerHTML = '<p class="empty">Could not queue ArchE: ' + esc(job.error || job.status || "unknown") + "</p>";
-          return;
-        }
-        OUT.innerHTML = '<p class="empty">Queued to ArchE. Waiting for Cursor turn… job ' + esc(String(job.job_id).slice(0, 8)) + "</p>";
-        pollArcheJob(job.job_id, started);
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(function (body) {
+        clearInterval(waitPulse);
+        stopTick(performance.now() - started);
+        renderCoach(body, performance.now() - started, "ArchE Coach");
       })
       .catch(function (err) {
+        clearInterval(waitPulse);
         stopTick(performance.now() - started);
-        setBusy(false);
-        OUT.innerHTML = '<p class="empty">Could not reach ArchE bridge: ' + esc(err) + "</p>";
-      });
+        showFetchError("Ask ArchE Coach", err && err.message ? err.message : err);
+      })
+      .finally(function () { setBusy(false); });
   }
 
   function askPathway() {
@@ -453,7 +450,7 @@ window.HOLD_LINE_API_ORIGIN = window.HOLD_LINE_FALLBACK_ORIGIN;
       return;
     }
     setBusy(true);
-    OUT.innerHTML = '<p class="empty">Pathway quick retrieve…</p>';
+    showWorking("Pathway quick retrieve…");
     startTick();
     var url = "/thought_maps/store_chat_ask?" + new URLSearchParams({
       q: q,
@@ -463,14 +460,17 @@ window.HOLD_LINE_API_ORIGIN = window.HOLD_LINE_FALLBACK_ORIGIN;
     }).toString();
     var started = performance.now();
     fetch(url, { cache: "no-store" })
-      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
       .then(function (body) {
         stopTick(performance.now() - started);
         renderPathway(body, performance.now() - started);
       })
       .catch(function (err) {
         stopTick(performance.now() - started);
-        OUT.innerHTML = '<p class="empty">Could not reach Pathway coach: ' + esc(err) + "</p>";
+        showFetchError("Pathway quick", err && err.message ? err.message : err);
       })
       .finally(function () { setBusy(false); });
   }
