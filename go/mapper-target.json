@@ -1,7 +1,9 @@
 {
-  "public_url": "https://eagles-creatures-decent-worcester.trycloudflare.com",
+  "public_url": "https://lace-distant-lands-kenny.trycloudflare.com",
   "path": "/mapper",
-  "status": "unverified",
-  "updated_utc": "2026-12-15T21:25:09Z",
-  "service": "mapper"
+  "status": "up",
+  "updated_utc": "2026-12-15T21:25:25Z",
+  "service": "mapper",
+  "hold_line_path": "/thought_maps/arche_hold_line.html",
+  "note": "Hold Line API via live_gate tunnel while mapper quick-tunnel DNS NXDOMAIN"
 }
