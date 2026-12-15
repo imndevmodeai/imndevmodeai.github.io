@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="robots" content="noindex"/>
+<title>Hold Line — Aaron's Dowagiac</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#0a1628;color:#f3f6fb;padding:1.2rem}
+a{color:#9ec1ff} .card{background:#13233a;border-radius:16px;padding:1rem;max-width:28rem}
+</style>
+</head><body>
+<div class="card">
+<p>Opening Hold Line…</p>
+<p id="msg">If nothing happens, tap the link below.</p>
+<p><a id="go" href="#">Open Hold Line</a></p>
+<p style="opacity:.7;font-size:.85rem">Permanent bookmark: imndevmodeai.github.io/hold-line.html — retargets to the live store coach.</p>
+</div>
+<script>
+var FALLBACK = "https://remote-restoration-andale-received.trycloudflare.com";
+function openHold(origin) {
+  var url = String(origin||FALLBACK).replace(/\/$/, "") + "/thought_maps/arche_hold_line.html";
+  document.getElementById("go").href = url;
+  location.replace(url);
+}
+fetch("go/mapper-target.json?cb=" + Date.now(), {cache:"no-store"})
+  .then(function(r){return r.ok?r.json():Promise.reject();})
+  .then(function(j){ openHold((j && j.public_url) || FALLBACK); })
+  .catch(function(){ openHold(FALLBACK); });
+</script>
+<!-- permanent hold-line shell; regenerated 2026-12-15T21:12:11Z -->
+</body></html>
