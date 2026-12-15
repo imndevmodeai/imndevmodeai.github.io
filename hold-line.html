@@ -323,13 +323,25 @@ window.HOLD_LINE_API_ORIGIN = window.HOLD_LINE_FALLBACK_ORIGIN;
   function render(body, wallMs) {
     var intel = body.intelligence || {};
     var steps = body.keystroke_steps || body.checklist || [];
+    var sayNow = (body.say_now || "").trim();
+    var full = (body.reply || body.lead || "").trim();
     var html = '<div class="meta">';
     html += '<span class="pill ok">' + esc((wallMs / 1000).toFixed(2)) + "s wall</span>";
     html += '<span class="pill">' + esc(intel.mode || "scaffold") + "</span>";
     if (intel.cache_hit) html += '<span class="pill ok">cache</span>';
     if (body.family) html += '<span class="pill">' + esc(body.family) + "</span>";
+    if ((body.process || {}).id) html += '<span class="pill">' + esc(body.process.id) + "</span>";
     html += "</div>";
-    html += '<div class="answer">' + esc(body.reply || body.lead || "No answer.") + "</div>";
+    if (sayNow) {
+      html += '<p class="eyebrow" style="margin:0 0 0.35rem;letter-spacing:0.12em;text-transform:uppercase;font-size:0.68rem;font-weight:700;color:#7eb0ff;">Say / do first</p>';
+      html += '<div class="answer" style="font-size:1.18rem;font-weight:600;">' + esc(sayNow) + "</div>";
+      if (full && full !== sayNow) {
+        html += '<p class="eyebrow" style="margin:0.85rem 0 0.35rem;letter-spacing:0.12em;text-transform:uppercase;font-size:0.68rem;font-weight:700;color:#9eb0c8;">Full coach</p>';
+        html += '<div class="answer" style="font-size:0.98rem;color:#c5d6ef;">' + esc(full) + "</div>";
+      }
+    } else {
+      html += '<div class="answer">' + esc(full || "No answer.") + "</div>";
+    }
     if (steps.length) {
       html += '<ol class="steps">';
       steps.forEach(function (row, i) {
