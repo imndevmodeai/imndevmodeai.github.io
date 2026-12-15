@@ -1,31 +1,428 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
-<meta name="robots" content="noindex"/>
-<title>Hold Line — Aaron's Dowagiac</title>
-<style>
-body{margin:0;font-family:system-ui,sans-serif;background:#0a1628;color:#f3f6fb;padding:1.2rem}
-a{color:#9ec1ff} .card{background:#13233a;border-radius:16px;padding:1rem;max-width:28rem}
-</style>
-</head><body>
-<div class="card">
-<p>Opening Hold Line…</p>
-<p id="msg">If nothing happens, tap the link below.</p>
-<p><a id="go" href="#">Open Hold Line</a></p>
-<p style="opacity:.7;font-size:.85rem">Permanent bookmark: imndevmodeai.github.io/hold-line.html — retargets to the live store coach.</p>
-</div>
+<html lang="en">
+<head>
+
 <script>
-var FALLBACK = "https://remote-restoration-andale-received.trycloudflare.com";
-function openHold(origin) {
-  var url = String(origin||FALLBACK).replace(/\/$/, "") + "/thought_maps/arche_hold_line.html";
-  document.getElementById("go").href = url;
-  location.replace(url);
-}
-fetch("go/mapper-target.json?cb=" + Date.now(), {cache:"no-store"})
-  .then(function(r){return r.ok?r.json():Promise.reject();})
-  .then(function(j){ openHold((j && j.public_url) || FALLBACK); })
-  .catch(function(){ openHold(FALLBACK); });
+/* Hold Line Pages shell — HTML is permanent on GitHub Pages; API follows go/mapper-target.json */
+window.HOLD_LINE_FALLBACK_ORIGIN = "https://remote-restoration-andale-received.trycloudflare.com";
+window.HOLD_LINE_API_ORIGIN = window.HOLD_LINE_FALLBACK_ORIGIN;
+(function(){
+  function setOrigin(o) {
+    window.HOLD_LINE_API_ORIGIN = String(o || window.HOLD_LINE_FALLBACK_ORIGIN).replace(/\/$/, "");
+  }
+  fetch("go/mapper-target.json?cb=" + Date.now(), {cache:"no-store"})
+    .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
+    .then(function(j){ setOrigin(j && j.public_url); })
+    .catch(function(){ setOrigin(window.HOLD_LINE_FALLBACK_ORIGIN); });
+  var _fetch = window.fetch.bind(window);
+  window.fetch = function(input, init) {
+    var url = (typeof input === "string") ? input : (input && input.url) || "";
+    if (url.indexOf("/thought_maps/") === 0) {
+      url = window.HOLD_LINE_API_ORIGIN + url;
+      if (typeof input === "string") input = url;
+      else input = new Request(url, input);
+    }
+    return _fetch(input, init);
+  };
+})();
 </script>
-<!-- permanent hold-line shell; regenerated 2026-12-15T21:12:11Z -->
-</body></html>
+
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="robots" content="noindex"/>
+<meta name="theme-color" content="#0a1628"/>
+<title>Hold Line — ArchE · Aaron's Dowagiac</title>
+<style>
+  :root {
+    --bg: #0a1628;
+    --panel: #13233a;
+    --ink: #f3f6fb;
+    --muted: #9eb0c8;
+    --accent: #3d8bfd;
+    --ok: #2fbf71;
+    --warn: #f0b429;
+    --stop: #e35d6a;
+    --line: #243652;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    color: var(--ink);
+    background: radial-gradient(1200px 600px at 10% -10%, #163056 0%, var(--bg) 55%);
+    font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  header {
+    padding: 0.85rem 1rem 0.5rem;
+    flex: 0 0 auto;
+  }
+  .eyebrow {
+    margin: 0;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #7eb0ff;
+  }
+  h1 {
+    margin: 0.2rem 0 0;
+    font-size: 1.55rem;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+  }
+  .sub { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.92rem; max-width: 36rem; }
+  .budget {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-top: 0.75rem;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(19, 35, 58, 0.85);
+  }
+  .budget .dot {
+    width: 0.7rem; height: 0.7rem; border-radius: 50%;
+    background: var(--ok); box-shadow: 0 0 0 4px rgba(47,191,113,0.15);
+  }
+  .budget.late .dot { background: var(--warn); box-shadow: 0 0 0 4px rgba(240,180,41,0.15); }
+  .budget.over .dot { background: var(--stop); box-shadow: 0 0 0 4px rgba(227,93,106,0.15); }
+  .budget strong { font-variant-numeric: tabular-nums; font-size: 1.05rem; }
+  .budget span { color: var(--muted); font-size: 0.82rem; }
+  main {
+    flex: 1 1 auto;
+    overflow: auto;
+    padding: 0.4rem 1rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .ask-card, .answer-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 0.85rem;
+  }
+  label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 0.25rem; }
+  select, textarea {
+    width: 100%;
+    border: 1px solid var(--line);
+    background: #0d1b2e;
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 0.7rem 0.75rem;
+    font: inherit;
+  }
+  textarea {
+    min-height: 6.2rem;
+    resize: vertical;
+    font-size: 1.05rem;
+    line-height: 1.35;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin-top: 0.55rem;
+  }
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem;
+    margin-top: 0.65rem;
+  }
+  button {
+    font: inherit;
+    border: 0;
+    border-radius: 14px;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  button.ask {
+    background: var(--accent);
+    color: #fff;
+    font-size: 1.05rem;
+  }
+  button.ask:disabled { opacity: 0.55; cursor: wait; }
+  button.mic {
+    background: #1b2f4a;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    min-width: 3.6rem;
+  }
+  button.mic.live { background: #5a1d2a; border-color: #8b3a48; }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.55rem;
+  }
+  .pill {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 0.28rem 0.5rem;
+    border-radius: 999px;
+    background: #1b2f4a;
+    color: #c5d6ef;
+  }
+  .pill.ok { background: rgba(47,191,113,0.15); color: #7dffb4; }
+  .pill.warn { background: rgba(240,180,41,0.15); color: #ffd56a; }
+  .answer {
+    font-size: 1.08rem;
+    line-height: 1.45;
+    white-space: pre-wrap;
+  }
+  .steps {
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: 1.6rem 1fr;
+    gap: 0.45rem;
+    padding: 0.45rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .steps .n {
+    width: 1.5rem; height: 1.5rem; border-radius: 50%;
+    display: grid; place-items: center;
+    background: #1f3a5c; font-size: 0.78rem; font-weight: 700;
+  }
+  .src { margin-top: 0.7rem; color: var(--muted); font-size: 0.8rem; }
+  .empty { color: var(--muted); }
+  footer {
+    flex: 0 0 auto;
+    padding: 0.55rem 1rem 0.9rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+  footer a { color: #9ec1ff; }
+</style>
+</head>
+<body>
+<header>
+  <p class="eyebrow">Aaron's Dowagiac · F909</p>
+  <h1>Hold Line</h1>
+  <p class="sub">Customer on hold. Ask the work question. Get the next right steps before you take them back off hold.</p>
+  <div class="budget" id="budget">
+    <div class="dot" aria-hidden="true"></div>
+    <div>
+      <strong id="timer">0.0s</strong>
+      <span> · hold budget ~45s · first answer aims under 3s</span>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="ask-card">
+    <label for="q">What are they asking / what do you need to do?</label>
+    <textarea id="q" placeholder="Example: Customer wants the PlayStation off the lease but keeps the TV." autofocus></textarea>
+    <div class="row">
+      <div>
+        <label for="seat">Your seat</label>
+        <select id="seat">
+          <option>Sales Associate</option>
+          <option>Product Technician</option>
+          <option>Customer Accounts Advisor</option>
+          <option>Customer Accounts Manager</option>
+          <option>Sales Manager</option>
+          <option selected>General Manager</option>
+        </select>
+      </div>
+      <div>
+        <label for="name">Your name</label>
+        <select id="name"></select>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="ask" id="ask">Get answer</button>
+      <button type="button" class="mic" id="mic" title="Speak the question">Mic</button>
+    </div>
+  </section>
+  <section class="answer-card" id="out">
+    <p class="empty">Answer lands here. Keep the customer on hold until you can say the first step out loud.</p>
+  </section>
+</main>
+<footer>
+  Permanent page on GitHub Pages · answers come from the live store coach ·
+  <a href="https://imndevmodeai.github.io/pathway.html">Open full Store Chat</a> ·
+  <a href="https://imndevmodeai.github.io/pathway.html">Floor coach</a>
+</footer>
+<script>
+(function () {
+  var Q = document.getElementById("q");
+  var SEAT = document.getElementById("seat");
+  var NAME = document.getElementById("name");
+  var ASK = document.getElementById("ask");
+  var MIC = document.getElementById("mic");
+  var OUT = document.getElementById("out");
+  var TIMER = document.getElementById("timer");
+  var BUDGET = document.getElementById("budget");
+  var HOLD_BUDGET_MS = 45000;
+  var rec = null;
+  var ticking = null;
+  var t0 = 0;
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function setTimer(ms) {
+    TIMER.textContent = (ms / 1000).toFixed(1) + "s";
+    BUDGET.classList.remove("late", "over");
+    if (ms > HOLD_BUDGET_MS) BUDGET.classList.add("over");
+    else if (ms > 3000) BUDGET.classList.add("late");
+  }
+
+  function startTick() {
+    t0 = performance.now();
+    setTimer(0);
+    if (ticking) clearInterval(ticking);
+    ticking = setInterval(function () {
+      setTimer(performance.now() - t0);
+    }, 50);
+  }
+
+  function stopTick(finalMs) {
+    if (ticking) clearInterval(ticking);
+    ticking = null;
+    setTimer(finalMs);
+  }
+
+  function loadRoster() {
+    fetch("/thought_maps/store_chat_roster", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var people = (d && d.people) || (d && d.roster) || [];
+        NAME.innerHTML = "";
+        if (!people.length) {
+          ["New hire", "Trainee", "BJ", "Dave", "Tara"].forEach(function (n) {
+            var o = document.createElement("option");
+            o.value = n; o.textContent = n; NAME.appendChild(o);
+          });
+          return;
+        }
+        people.forEach(function (p) {
+          var label = typeof p === "string" ? p : (p.name || p.label || "Teammate");
+          var o = document.createElement("option");
+          o.value = label; o.textContent = label; NAME.appendChild(o);
+        });
+      })
+      .catch(function () {
+        NAME.innerHTML = "<option>New hire</option>";
+      });
+  }
+
+  function render(body, wallMs) {
+    var intel = body.intelligence || {};
+    var steps = body.keystroke_steps || body.checklist || [];
+    var html = '<div class="meta">';
+    html += '<span class="pill ok">' + esc((wallMs / 1000).toFixed(2)) + "s wall</span>";
+    html += '<span class="pill">' + esc(intel.mode || "scaffold") + "</span>";
+    if (intel.cache_hit) html += '<span class="pill ok">cache</span>';
+    if (body.family) html += '<span class="pill">' + esc(body.family) + "</span>";
+    html += "</div>";
+    html += '<div class="answer">' + esc(body.reply || body.lead || "No answer.") + "</div>";
+    if (steps.length) {
+      html += '<ol class="steps">';
+      steps.forEach(function (row, i) {
+        var text = typeof row === "string" ? row : (row.do || row.text || row.title || "");
+        var n = (typeof row === "object" && row.n) ? row.n : (i + 1);
+        html += '<li><span class="n">' + esc(n) + "</span><span>" + esc(text) + "</span></li>";
+      });
+      html += "</ol>";
+    }
+    var proc = body.process || {};
+    if (proc.id || (body.pages && body.pages.length)) {
+      html += '<p class="src">';
+      if (proc.id) html += "Process " + esc(proc.id) + (proc.title ? " — " + esc(proc.title) : "");
+      if (body.pages && body.pages.length) {
+        if (proc.id) html += " · ";
+        html += "pages " + body.pages.map(esc).join(", ");
+      }
+      html += "</p>";
+    }
+    OUT.innerHTML = html;
+  }
+
+  function ask() {
+    var q = (Q.value || "").trim();
+    if (!q) {
+      OUT.innerHTML = '<p class="empty">Type or speak the question first.</p>';
+      return;
+    }
+    ASK.disabled = true;
+    OUT.innerHTML = '<p class="empty">Pulling Pathway + store practice…</p>';
+    startTick();
+    var url = "/thought_maps/store_chat_ask?" + new URLSearchParams({
+      q: q,
+      who: SEAT.value,
+      name: NAME.value || "Teammate"
+    }).toString();
+    var started = performance.now();
+    fetch(url, { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (body) {
+        var wall = performance.now() - started;
+        stopTick(wall);
+        render(body, wall);
+      })
+      .catch(function (err) {
+        stopTick(performance.now() - started);
+        OUT.innerHTML = '<p class="empty">Could not reach coach: ' + esc(err) + "</p>";
+      })
+      .finally(function () { ASK.disabled = false; });
+  }
+
+  ASK.addEventListener("click", ask);
+  Q.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      ask();
+    }
+  });
+
+  MIC.addEventListener("click", function () {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      OUT.innerHTML = '<p class="empty">This browser has no speech recognition. Type the question.</p>';
+      return;
+    }
+    if (rec) {
+      try { rec.stop(); } catch (e) {}
+      rec = null;
+      MIC.classList.remove("live");
+      MIC.textContent = "Mic";
+      return;
+    }
+    rec = new SR();
+    rec.lang = "en-US";
+    rec.interimResults = false;
+    rec.onresult = function (ev) {
+      var text = "";
+      for (var i = 0; i < ev.results.length; i++) text += ev.results[i][0].transcript;
+      Q.value = (Q.value ? Q.value + " " : "") + text.trim();
+      ask();
+    };
+    rec.onend = function () {
+      MIC.classList.remove("live");
+      MIC.textContent = "Mic";
+      rec = null;
+    };
+    MIC.classList.add("live");
+    MIC.textContent = "Stop";
+    rec.start();
+  });
+
+  loadRoster();
+})();
+</script>
+</body>
+</html>
