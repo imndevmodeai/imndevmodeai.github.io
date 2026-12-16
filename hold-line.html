@@ -17,6 +17,8 @@
     --warn: #f0b429;
     --stop: #e35d6a;
     --line: #243652;
+    --user: #1b4f8a;
+    --bot: #162a45;
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
@@ -26,15 +28,16 @@
     font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
     display: flex;
     flex-direction: column;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
   header {
-    padding: 0.85rem 1rem 0.5rem;
     flex: 0 0 auto;
+    padding: 0.75rem 1rem 0.65rem;
+    border-bottom: 1px solid var(--line);
+    background: rgba(10, 22, 40, 0.92);
   }
   .eyebrow {
     margin: 0;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     font-size: 0.68rem;
     font-weight: 700;
@@ -42,242 +45,270 @@
   }
   h1 {
     margin: 0.2rem 0 0;
-    font-size: 1.55rem;
-    letter-spacing: -0.03em;
+    font-size: 1.35rem;
     font-weight: 700;
+    letter-spacing: -0.02em;
   }
-  .sub { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.92rem; max-width: 36rem; }
+  .sub { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.88rem; max-width: 40rem; }
   .budget {
+    margin-top: 0.55rem;
     display: flex;
+    gap: 0.55rem;
     align-items: center;
-    gap: 0.65rem;
-    margin-top: 0.75rem;
-    padding: 0.55rem 0.7rem;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: rgba(19, 35, 58, 0.85);
+    color: var(--muted);
+    font-size: 0.82rem;
   }
   .budget .dot {
-    width: 0.7rem; height: 0.7rem; border-radius: 50%;
-    background: var(--ok); box-shadow: 0 0 0 4px rgba(47,191,113,0.15);
+    width: 0.55rem; height: 0.55rem; border-radius: 50%;
+    background: var(--ok); box-shadow: 0 0 0 3px rgba(47, 191, 113, 0.2);
   }
-  .budget.late .dot { background: var(--warn); box-shadow: 0 0 0 4px rgba(240,180,41,0.15); }
-  .budget.over .dot { background: var(--stop); box-shadow: 0 0 0 4px rgba(227,93,106,0.15); }
-  .budget strong { font-variant-numeric: tabular-nums; font-size: 1.05rem; }
-  .budget span { color: var(--muted); font-size: 0.82rem; }
-  main {
-    flex: 1 1 auto;
-    overflow: auto;
-    padding: 0.4rem 1rem 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-  .ask-card, .answer-card {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    padding: 0.85rem;
-  }
-  label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 0.25rem; }
-  select, textarea {
-    width: 100%;
-    border: 1px solid var(--line);
-    background: #0d1b2e;
-    color: var(--ink);
-    border-radius: 12px;
-    padding: 0.7rem 0.75rem;
-    font: inherit;
-  }
-  textarea {
-    min-height: 6.2rem;
-    resize: vertical;
-    font-size: 1.05rem;
-    line-height: 1.35;
-  }
-  .row {
+  .budget.late .dot { background: var(--warn); box-shadow: 0 0 0 3px rgba(240, 180, 41, 0.22); }
+  .budget.over .dot { background: var(--stop); box-shadow: 0 0 0 3px rgba(227, 93, 106, 0.22); }
+  .who-bar {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
+    gap: 0.45rem;
     margin-top: 0.55rem;
   }
-  .actions {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0.5rem;
-    margin-top: 0.65rem;
-  }
-  .actions-secondary {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.45rem;
-    margin-top: 0.45rem;
-  }
-  button {
-    font: inherit;
-    border: 0;
-    border-radius: 14px;
-    padding: 0.85rem 1rem;
-    cursor: pointer;
-    font-weight: 700;
-  }
-  button.ask {
-    background: var(--accent);
-    color: #fff;
-    font-size: 1.05rem;
-  }
-  button.ask:disabled { opacity: 0.55; cursor: wait; }
-  button.secondary {
-    background: #1b2f4a;
-    color: var(--muted);
+  .who-bar label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 0.2rem; }
+  .who-bar select {
+    width: 100%;
     border: 1px solid var(--line);
-    font-size: 0.92rem;
-    font-weight: 600;
-  }
-  button.secondary:disabled { opacity: 0.55; cursor: wait; }
-  button.mic {
-    background: #1b2f4a;
+    background: #0f1d31;
     color: var(--ink);
-    border: 1px solid var(--line);
-    min-width: 3.6rem;
+    border-radius: 10px;
+    padding: 0.5rem 0.6rem;
+    font: inherit;
   }
-  button.mic.live { background: #5a1d2a; border-color: #8b3a48; }
+  #apiStatus {
+    margin-top: 0.45rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  #apiStatus.ok { color: #8fd9ad; }
+  #apiStatus.bad { color: #f0a0a8; }
+  #thread {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 0.85rem 0.75rem 1rem;
+    max-width: 52rem;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .msg { display: flex; margin: 0.55rem 0; }
+  .msg.user { justify-content: flex-end; }
+  .bubble {
+    max-width: min(94%, 38rem);
+    border-radius: 16px;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--line);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .msg.user .bubble { background: var(--user); border-color: #2a6099; }
+  .msg.bot .bubble { background: var(--bot); }
+  .msg.system .bubble {
+    background: transparent;
+    border-style: dashed;
+    color: var(--muted);
+    font-size: 0.86rem;
+  }
   .meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-bottom: 0.55rem;
+    display: flex; flex-wrap: wrap; gap: 0.35rem;
+    margin: 0 0 0.45rem;
   }
   .pill {
+    display: inline-block;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.12rem 0.55rem;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .pill.ok { color: #8fd9ad; border-color: #2f6b4c; }
+  .kicker {
+    margin: 0.7rem 0 0.3rem;
     font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    padding: 0.28rem 0.5rem;
-    border-radius: 999px;
-    background: #1b2f4a;
-    color: #c5d6ef;
+    color: #7eb0ff;
   }
-  .pill.ok { background: rgba(47,191,113,0.15); color: #7dffb4; }
-  .pill.warn { background: rgba(240,180,41,0.18); color: #ffd56a; }
-  .speak-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-    margin: 0 0 0.65rem;
+  .say-now {
+    margin: 0.35rem 0 0.55rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: 12px;
+    background: rgba(61, 139, 253, 0.14);
+    border: 1px solid rgba(61, 139, 253, 0.35);
+    font-weight: 600;
   }
-  button.speak {
-    background: #1f3a5c;
-    color: #dce9ff;
-    border: 1px solid #3a5f8c;
-    font-size: 0.88rem;
-    font-weight: 700;
-    padding: 0.55rem 0.85rem;
-    border-radius: 0.65rem;
-    min-height: 2.6rem;
-  }
-  button.speak.live { background: #2a5a3a; border-color: #3f8a55; }
-  .answer {
-    font-size: 1.08rem;
-    line-height: 1.5;
-    white-space: pre-wrap;
-    letter-spacing: 0.01em;
-  }
-  .steps {
-    margin: 0.75rem 0 0;
+  .answer { margin: 0.2rem 0 0; line-height: 1.45; }
+  ol.steps, ol.place {
+    margin: 0.25rem 0 0;
     padding: 0;
     list-style: none;
+    display: grid;
+    gap: 0.4rem;
   }
-  .steps li {
+  ol.steps li, ol.place li {
     display: grid;
     grid-template-columns: 1.6rem 1fr;
     gap: 0.45rem;
-    padding: 0.45rem 0;
-    border-top: 1px solid var(--line);
+    align-items: start;
   }
-  .steps .n {
-    width: 1.5rem; height: 1.5rem; border-radius: 50%;
+  .n {
+    width: 1.5rem; height: 1.5rem; border-radius: 999px;
     display: grid; place-items: center;
     background: #1f3a5c; font-size: 0.78rem; font-weight: 700;
   }
-  .src { margin-top: 0.7rem; color: var(--muted); font-size: 0.8rem; }
-  .empty { color: var(--muted); }
+  .src { margin-top: 0.55rem; color: var(--muted); font-size: 0.8rem; }
+  .src a { color: #9ec1ff; }
+  .media { display: grid; gap: 0.45rem; margin-top: 0.35rem; }
+  .media a {
+    display: block;
+    padding: 0.55rem 0.7rem;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: #0f1d31;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .media a strong { display: block; }
+  .media a span { display: block; color: var(--muted); font-size: 0.82rem; margin-top: 0.15rem; }
+  details.receipt { margin-top: 0.55rem; color: var(--muted); font-size: 0.82rem; }
+  details.receipt ul { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+  .speak-bar { display: flex; gap: 0.45rem; flex-wrap: wrap; margin: 0.55rem 0 0.25rem; }
+  .speak-bar button {
+    border: 1px solid var(--line);
+    background: #1a3355;
+    color: var(--ink);
+    border-radius: 0.65rem;
+    padding: 0.5rem 0.8rem;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .speak-bar button.live { border-color: var(--accent); color: #9ec1ff; }
+  .composer {
+    flex: 0 0 auto;
+    border-top: 1px solid var(--line);
+    background: rgba(10, 22, 40, 0.96);
+    padding: 0.65rem 0.75rem 0.9rem;
+  }
+  .composer-inner {
+    max-width: 52rem;
+    margin: 0 auto;
+    display: grid;
+    gap: 0.45rem;
+  }
+  textarea#q {
+    width: 100%;
+    min-height: 4.2rem;
+    resize: vertical;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #0f1d31;
+    color: var(--ink);
+    padding: 0.7rem 0.8rem;
+    font: inherit;
+  }
+  .actions { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .actions button {
+    border: 0;
+    border-radius: 0.75rem;
+    padding: 0.7rem 1rem;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 2.8rem;
+  }
+  .actions button:disabled { opacity: 0.55; cursor: wait; }
+  .ask { background: var(--accent); color: #fff; }
+  .mic { background: #1f3a5c; color: var(--ink); border: 1px solid var(--line) !important; }
+  .mic.live { background: #5a2030; border-color: var(--stop) !important; }
+  .secondary {
+    background: transparent !important;
+    color: var(--muted) !important;
+    border: 1px solid var(--line) !important;
+    font-weight: 650 !important;
+  }
   footer {
     flex: 0 0 auto;
-    padding: 0.55rem 1rem 0.9rem;
+    padding: 0.35rem 1rem 0.75rem;
     color: var(--muted);
-    font-size: 0.78rem;
+    font-size: 0.75rem;
+    text-align: center;
   }
   footer a { color: #9ec1ff; }
 </style>
 </head>
 <body>
 <header>
-  <p class="eyebrow">Aaron's Dowagiac · F909</p>
+  <p class="eyebrow">Aaron's Dowagiac · F909 · floor coach</p>
   <h1>ArchE Coach</h1>
-  <p class="sub">Customer on hold. Ask once — get ordered steps, who escalates, Pathway-grounded. Answer stays on this page.</p>
+  <p class="sub">Customer on hold. Ask in the conversation — ArchE pulls Pathway steps, authority, and coaching onto this thread. (Formerly “Hold Line”.)</p>
   <div class="budget" id="budget">
     <div class="dot" aria-hidden="true"></div>
     <div>
       <strong id="timer">0.0s</strong>
-      <span> · hold budget ~45s · coach usually answers in a few seconds</span>
+      <span> · hold budget ~45s</span>
     </div>
   </div>
-</header>
-<main>
-  <section class="ask-card">
-    <label for="q">What are they asking / what do you need to do?</label>
-    <textarea id="q" placeholder="Example: Customer wants the PlayStation off the lease but keeps the TV." autofocus></textarea>
-    <div class="row">
-      <div>
-        <label for="seat">Your seat</label>
-        <select id="seat">
-          <option selected>Sales Associate</option>
-          <option>Product Technician</option>
-          <option>Customer Accounts Advisor</option>
-          <option>Customer Accounts Manager</option>
-          <option>Sales Manager</option>
-          <option>General Manager</option>
-        </select>
-      </div>
-      <div>
-        <label for="name">Your name</label>
-        <select id="name"></select>
-      </div>
+  <div class="who-bar">
+    <div>
+      <label for="seat">Your seat</label>
+      <select id="seat">
+        <option selected>Sales Associate</option>
+        <option>Product Technician</option>
+        <option>Customer Accounts Advisor</option>
+        <option>Customer Accounts Manager</option>
+        <option>Sales Manager</option>
+        <option>General Manager</option>
+      </select>
     </div>
+    <div>
+      <label for="name">Your name</label>
+      <select id="name"></select>
+    </div>
+  </div>
+  <p id="apiStatus">Connecting to live ArchE…</p>
+</header>
+<main id="thread" aria-live="polite"></main>
+<section class="composer">
+  <div class="composer-inner">
+    <label for="q" class="eyebrow" style="display:block;margin-bottom:0.25rem;">What are they asking / what do you need?</label>
+    <textarea id="q" placeholder="Example: Customer wants the PlayStation off the lease but keeps the TV." autofocus></textarea>
     <div class="actions">
       <button type="button" class="ask" id="askArche">Ask ArchE Coach</button>
       <button type="button" class="mic" id="mic" title="Speak the question">Mic</button>
+      <button type="button" class="secondary" id="askPathway">Pathway quick</button>
     </div>
-    <div class="actions-secondary">
-      <button type="button" class="secondary" id="askPathway">Pathway quick (no LLM)</button>
-    </div>
-  </section>
-  <section class="answer-card" id="out">
-    <p class="empty">Type the work question → Ask ArchE Coach. You will see “working…” here until the steps land. Keep the customer on hold until you can say the first step out loud.</p>
-  </section>
-</main>
+  </div>
+</section>
 <footer>
-  ArchE Coach = live grounded answer on this page · Pathway quick = printed retrieve only ·
-  <a href="/thought_maps/arche_store_chat.html">Open full Store Chat</a> ·
-  <a href="/thought_maps/arche_floor_coach.html">Floor coach</a>
+  ArchE Coach answers stay in this conversation ·
+  <a id="linkStoreChat" href="#">Full Store Chat</a> ·
+  <a id="linkFloor" href="#">Floor coach</a>
 </footer>
 <script>
 (function () {
+  var THREAD = document.getElementById("thread");
   var Q = document.getElementById("q");
   var SEAT = document.getElementById("seat");
   var NAME = document.getElementById("name");
   var ASK_ARCHE = document.getElementById("askArche");
   var ASK_PATH = document.getElementById("askPathway");
   var MIC = document.getElementById("mic");
-  var OUT = document.getElementById("out");
   var TIMER = document.getElementById("timer");
   var BUDGET = document.getElementById("budget");
+  var API_STATUS = document.getElementById("apiStatus");
   var HOLD_BUDGET_MS = 45000;
+  var API_ORIGIN = "";
   var rec = null;
   var ticking = null;
   var t0 = 0;
-  var pollTimer = null;
+  var speakUtter = null;
+  var typingEl = null;
 
   function esc(s) {
     return String(s == null ? "" : s)
@@ -307,8 +338,99 @@
     setTimer(finalMs);
   }
 
+  function addBubble(role, html, cls) {
+    var row = document.createElement("div");
+    row.className = "msg " + role + (cls ? " " + cls : "");
+    var bub = document.createElement("div");
+    bub.className = "bubble";
+    bub.innerHTML = html;
+    row.appendChild(bub);
+    THREAD.appendChild(row);
+    THREAD.scrollTop = THREAD.scrollHeight;
+    return bub;
+  }
+
+  function welcome() {
+    addBubble(
+      "bot",
+      "<p class=\"meta\"><span class=\"pill ok\">ArchE Coach</span><span class=\"pill\">customer on hold</span></p>" +
+        "<p>Type or speak the work question. I pull Pathway, Dowagiac practice, ordered steps, and who escalates — and put those elements into this conversation. Say step one out loud before you take the customer off hold.</p>",
+      "system"
+    );
+  }
+
+  function setBusy(busy) {
+    ASK_ARCHE.disabled = !!busy;
+    ASK_PATH.disabled = !!busy;
+  }
+
+  function apiUrl(pathAndQuery) {
+    var origin = (API_ORIGIN || window.HOLD_LINE_API_ORIGIN || "").replace(/\/$/, "");
+    if (!origin) origin = window.location.origin;
+    if (pathAndQuery.charAt(0) !== "/") pathAndQuery = "/" + pathAndQuery;
+    return origin + pathAndQuery;
+  }
+
+  function resolveApiOrigin() {
+    // Prefer live tunnel from GitHub Pages mapper target; else same origin (viewer / CF tunnel page).
+    var candidates = [
+      "go/mapper-target.json",
+      "/go/mapper-target.json",
+      "https://imndevmodeai.github.io/go/mapper-target.json"
+    ];
+    var host = "";
+    try { host = window.location.hostname || ""; } catch (e) {}
+    // Already on a live tunnel host → use this origin.
+    if (host && host.indexOf("github.io") < 0 && host !== "localhost" && host !== "127.0.0.1") {
+      API_ORIGIN = window.location.origin;
+      window.HOLD_LINE_API_ORIGIN = API_ORIGIN;
+      API_STATUS.textContent = "Live API: " + API_ORIGIN;
+      API_STATUS.className = "ok";
+      wireFooterLinks();
+      return Promise.resolve(API_ORIGIN);
+    }
+    function tryOne(i) {
+      if (i >= candidates.length) {
+        API_ORIGIN = window.location.origin;
+        window.HOLD_LINE_API_ORIGIN = API_ORIGIN;
+        if (host.indexOf("github.io") >= 0) {
+          API_STATUS.textContent = "No live tunnel in mapper-target.json — Ask will fail until the laptop tunnel is up.";
+          API_STATUS.className = "bad";
+        } else {
+          API_STATUS.textContent = "API: " + API_ORIGIN;
+          API_STATUS.className = "ok";
+        }
+        wireFooterLinks();
+        return Promise.resolve(API_ORIGIN);
+      }
+      return fetch(candidates[i] + "?cb=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+        .then(function (j) {
+          var url = String((j && (j.public_url || j.public_base || j.base || j.url)) || "").replace(/\/$/, "");
+          var status = String((j && j.status) || "");
+          if (!url) return tryOne(i + 1);
+          API_ORIGIN = url;
+          window.HOLD_LINE_API_ORIGIN = url;
+          API_STATUS.textContent = "Live API: " + url + (status ? " (" + status + ")" : "");
+          API_STATUS.className = status === "down" ? "bad" : "ok";
+          wireFooterLinks();
+          return url;
+        })
+        .catch(function () { return tryOne(i + 1); });
+    }
+    return tryOne(0);
+  }
+
+  function wireFooterLinks() {
+    var base = (API_ORIGIN || window.location.origin || "").replace(/\/$/, "");
+    var sc = document.getElementById("linkStoreChat");
+    var fl = document.getElementById("linkFloor");
+    if (sc) sc.href = base + "/thought_maps/arche_store_chat.html";
+    if (fl) fl.href = base + "/thought_maps/arche_floor_coach.html";
+  }
+
   function loadRoster() {
-    fetch("/thought_maps/store_chat_roster", { cache: "no-store" })
+    fetch(apiUrl("/thought_maps/store_chat_roster"), { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         var people = (d && d.people) || (d && d.roster) || [];
@@ -331,56 +453,21 @@
       });
   }
 
-  function setBusy(busy) {
-    ASK_ARCHE.disabled = !!busy;
-    ASK_PATH.disabled = !!busy;
-  }
-
-  function apiOriginHint() {
-    try {
-      return (window.HOLD_LINE_API_ORIGIN || window.location.origin || "").toString();
-    } catch (e) {
-      return "";
-    }
-  }
-
-  function showWorking(msg) {
-    OUT.innerHTML =
-      '<p class="empty" id="waitMsg">' + esc(msg || "ArchE Coach is writing your steps…") + "</p>" +
-      '<p class="empty" style="margin-top:0.35rem;font-size:0.85rem;">Stay on this page — the answer will appear here. Do not tap again.</p>';
-  }
-
-  function showFetchError(kind, err) {
-    var origin = apiOriginHint();
-    OUT.innerHTML =
-      '<p class="empty"><strong>Could not reach ArchE Coach right now.</strong></p>' +
-      '<p class="empty" style="margin-top:0.4rem;">' + esc(kind) + ": " + esc(err) + "</p>" +
-      (origin
-        ? '<p class="empty" style="margin-top:0.4rem;font-size:0.82rem;">Live tunnel: ' + esc(origin) + "</p>"
-        : "") +
-      '<p class="empty" style="margin-top:0.4rem;">Check Wi‑Fi, hard-refresh, or ask the GM. Your question was not lost if the timer was still running — try once more.</p>';
-  }
-
-  var speakUtter = null;
-
   function stopSpeak() {
     try {
       if (window.speechSynthesis) window.speechSynthesis.cancel();
     } catch (e) {}
     speakUtter = null;
-    var btn = document.getElementById("speakBtn");
+    var btn = document.querySelector(".speak-bar button.live");
     if (btn) {
       btn.classList.remove("live");
       btn.textContent = "Play spoken answer";
     }
   }
 
-  function playSpeak(text) {
+  function playSpeak(text, btn) {
     if (!window.speechSynthesis) {
-      OUT.insertAdjacentHTML(
-        "afterbegin",
-        '<p class="empty">This phone browser has no spoken playback. Read the steps on screen.</p>'
-      );
+      addBubble("system", "<p>This phone browser has no spoken playback. Read the steps on screen.</p>");
       return;
     }
     stopSpeak();
@@ -392,10 +479,8 @@
     if (!clean) return;
     speakUtter = new SpeechSynthesisUtterance(clean);
     speakUtter.rate = 0.95;
-    speakUtter.pitch = 1;
     speakUtter.onend = function () { stopSpeak(); };
     speakUtter.onerror = function () { stopSpeak(); };
-    var btn = document.getElementById("speakBtn");
     if (btn) {
       btn.classList.add("live");
       btn.textContent = "Stop speaking";
@@ -403,78 +488,203 @@
     window.speechSynthesis.speak(speakUtter);
   }
 
-  function renderCoach(body, wallMs, label) {
+  function youtubeEmbed(url, start) {
+    try {
+      var u = new URL(url);
+      var id = "";
+      if (u.hostname.indexOf("youtu.be") >= 0) id = u.pathname.replace("/", "");
+      else id = u.searchParams.get("v") || "";
+      if (!id) return "";
+      var src = "https://www.youtube.com/embed/" + encodeURIComponent(id);
+      if (start) src += "?start=" + encodeURIComponent(String(start));
+      return "<div class=\"media\"><iframe width=\"100%\" height=\"200\" style=\"border:0;border-radius:12px\" allowfullscreen src=\"" + src + "\"></iframe></div>";
+    } catch (e) { return ""; }
+  }
+
+  function renderCoachHtml(body, wallMs, label) {
     var intel = body.intelligence || {};
+    var auth = body.authority || {};
+    var proc = body.process || {};
+    var sale = body.sale_intelligence || {};
+    var say = (body.say_now || "").trim();
+    var full = (body.reply || body.lead || "").trim();
     var steps = body.keystroke_steps || body.checklist || [];
-    var full = (body.reply || body.say_now || body.lead || "").trim();
-    var html = '<div class="meta">';
-    html += '<span class="pill ok">' + esc((wallMs / 1000).toFixed(1)) + "s wall</span>";
-    html += '<span class="pill ok">' + esc(label || "ArchE Coach") + "</span>";
-    html += '<span class="pill">' + esc(intel.mode || "coach") + "</span>";
-    if (body.family) html += '<span class="pill">' + esc(body.family) + "</span>";
-    if ((body.process || {}).id) html += '<span class="pill">' + esc(body.process.id) + "</span>";
+    var place = body.body_placement || [];
+    var media = body.media || [];
+    var sources = body.sources || [];
+    var pages = body.pages || [];
+    var html = "";
+    html += "<div class=\"meta\">";
+    html += "<span class=\"pill ok\">" + esc((wallMs / 1000).toFixed(1)) + "s</span>";
+    html += "<span class=\"pill ok\">" + esc(label || "ArchE Coach") + "</span>";
+    if (intel.mode) html += "<span class=\"pill\">" + esc(intel.mode) + "</span>";
+    if (body.family) html += "<span class=\"pill\">" + esc(body.family) + "</span>";
+    if (proc.id) html += "<span class=\"pill\">" + esc(proc.id) + "</span>";
+    if (auth.standing) html += "<span class=\"pill\">" + esc(String(auth.standing).replace(/_/g, " ")) + "</span>";
     html += "</div>";
-    html += '<div class="speak-bar">';
-    html += '<button type="button" class="speak" id="speakBtn">Play spoken answer</button>';
-    html += '<button type="button" class="secondary" id="stopSpeakBtn" style="min-height:2.6rem;padding:0.55rem 0.85rem;border-radius:0.65rem;">Stop</button>';
-    html += "</div>";
-    html += '<p class="eyebrow" style="margin:0 0 0.35rem;letter-spacing:0.12em;text-transform:uppercase;font-size:0.68rem;font-weight:700;color:#7eb0ff;">ArchE Coach</p>';
-    html += '<div class="answer" id="answerText">' + esc(full || "No answer.") + "</div>";
-    if (steps.length) {
-      html += '<ol class="steps">';
-      steps.slice(0, 14).forEach(function (row, i) {
-        var text = typeof row === "string" ? row : (row.do || row.text || row.title || "");
-        var n = (typeof row === "object" && row.n) ? row.n : (i + 1);
-        html += '<li><span class="n">' + esc(n) + "</span><span>" + esc(text) + "</span></li>";
+
+    if (say) {
+      html += "<p class=\"kicker\">Say this now</p>";
+      html += "<div class=\"say-now\">" + esc(say) + "</div>";
+    }
+    if (full && full !== say) {
+      html += "<p class=\"kicker\">Coach</p>";
+      html += "<div class=\"answer\">" + esc(full) + "</div>";
+    } else if (full && !say) {
+      html += "<div class=\"answer\">" + esc(full) + "</div>";
+    }
+
+    if (sale && (sale.congrats || sale.sku || sale.product_center_url || sale.note)) {
+      html += "<p class=\"kicker\">Sale → restock</p><div class=\"answer\">";
+      if (sale.congrats) html += esc(sale.congrats) + " ";
+      if (sale.sku) html += "SKU <strong>" + esc(sale.sku) + "</strong>. ";
+      if (sale.note) html += esc(sale.note) + " ";
+      if (sale.product_center_url) {
+        html += "<a href=\"" + esc(sale.product_center_url) + "\" target=\"_blank\" rel=\"noopener\">Open Product Center</a>";
+      }
+      html += "</div>";
+    }
+
+    if (place.length) {
+      html += "<p class=\"kicker\">Where to place your body</p><ol class=\"place\">";
+      place.forEach(function (line, i) {
+        html += "<li><span class=\"n\">" + (i + 1) + "</span><span>" + esc(line) + "</span></li>";
       });
       html += "</ol>";
     }
-    var auth = body.authority || {};
-    if (auth.line) {
-      html += '<p class="src"><strong>Authority:</strong> ' + esc(auth.line) + "</p>";
+
+    if (steps.length) {
+      html += "<p class=\"kicker\">Ordered steps</p><ol class=\"steps\">";
+      steps.slice(0, 16).forEach(function (row, i) {
+        var text = typeof row === "string" ? row : (row.do || row.text || row.title || "");
+        var n = (typeof row === "object" && row.n) ? row.n : (i + 1);
+        var src = (typeof row === "object" && row.source) ? row.source : "";
+        var page = (typeof row === "object" && row.page) ? row.page : "";
+        html += "<li><span class=\"n\">" + esc(n) + "</span><span>" + esc(text);
+        if (src) html += "<div class=\"src\">" + esc(src) + (page ? " · page " + esc(page) : "") + "</div>";
+        html += "</span></li>";
+      });
+      html += "</ol>";
     }
-    OUT.innerHTML = html;
-    var speakBtn = document.getElementById("speakBtn");
-    var stopBtn = document.getElementById("stopSpeakBtn");
+
+    if (media.length) {
+      html += "<p class=\"kicker\">Watch</p><div class=\"media\">";
+      media.forEach(function (m) {
+        var url = m.url || "";
+        var title = m.title || "Training clip";
+        var labelM = m.label || m.kind || "clip";
+        html += "<a href=\"" + esc(url) + "\" target=\"_blank\" rel=\"noopener\"><strong>" + esc(title) + "</strong><span>" + esc(labelM) + "</span></a>";
+        if ((m.kind || "").indexOf("youtube") >= 0 || /youtu\.?be/.test(url)) {
+          html += youtubeEmbed(url, m.start_s || 0);
+        }
+      });
+      html += "</div>";
+    }
+
+    if (auth.line) {
+      html += "<p class=\"src\"><strong>Authority:</strong> " + esc(auth.line) + "</p>";
+    }
+    if (proc.id) {
+      html += "<p class=\"src\">Process " + esc(proc.id) + (proc.title ? " — " + esc(proc.title) : "") + "</p>";
+    }
+    if (pages.length) {
+      html += "<p class=\"src\">Printed pages: " + pages.map(function (p) {
+        return "<a href=\"" + esc(apiUrl("/thought_maps/aarons_sot_page/" + encodeURIComponent(p) + ".png")) + "\" target=\"_blank\" rel=\"noopener\">page " + esc(p) + "</a>";
+      }).join(" · ") + "</p>";
+    }
+    if (sources.length) {
+      html += "<details class=\"receipt\"><summary>Sources / receipts (" + sources.length + ")</summary><ul>";
+      sources.forEach(function (s) {
+        html += "<li><strong>" + esc(s.kind || "source") + "</strong>: " +
+          esc(s.title || s.id || s.note || "") +
+          (s.page ? " (page " + esc(s.page) + ")" : "") +
+          (s.excerpt ? " — " + esc(String(s.excerpt).slice(0, 180)) : "") +
+          "</li>";
+      });
+      html += "</ul></details>";
+    }
+
+    var speakText = [say, full].filter(Boolean).join(". ");
+    if (!speakText && steps.length) {
+      speakText = steps.slice(0, 6).map(function (row, i) {
+        return (typeof row === "string" ? row : (row.do || ""));
+      }).filter(Boolean).join(". ");
+    }
+    html += "<div class=\"speak-bar\">";
+    html += "<button type=\"button\" class=\"speakBtn\">Play spoken answer</button>";
+    html += "<button type=\"button\" class=\"stopBtn\">Stop</button>";
+    html += "</div>";
+    html += "<span class=\"speakPayload\" hidden>" + esc(speakText) + "</span>";
+    return html;
+  }
+
+  function mountSpeakHandlers(bub) {
+    var speakBtn = bub.querySelector(".speakBtn");
+    var stopBtn = bub.querySelector(".stopBtn");
+    var payload = bub.querySelector(".speakPayload");
+    var text = payload ? payload.textContent : "";
     if (speakBtn) {
       speakBtn.addEventListener("click", function () {
         if (speakBtn.classList.contains("live")) {
           stopSpeak();
           return;
         }
-        playSpeak(full);
+        playSpeak(text, speakBtn);
       });
     }
     if (stopBtn) stopBtn.addEventListener("click", stopSpeak);
   }
 
-  function renderPathway(body, wallMs) {
-    renderCoach(body, wallMs, "pathway quick");
+  function setTyping(on, msg) {
+    if (on) {
+      if (typingEl) return;
+      typingEl = addBubble(
+        "bot",
+        "<p class=\"meta\"><span class=\"pill\">working…</span></p><p id=\"waitMsg\">" +
+          esc(msg || "ArchE Coach is pulling Pathway and store practice into this conversation…") +
+          "</p>"
+      );
+      return;
+    }
+    if (typingEl) {
+      var row = typingEl.parentNode;
+      if (row && row.parentNode) row.parentNode.removeChild(row);
+      typingEl = null;
+    }
   }
 
-  function askArche() {
+  function ask(useLlm) {
     var q = (Q.value || "").trim();
     if (!q) {
-      OUT.innerHTML = '<p class="empty">Type or speak the question first.</p>';
+      addBubble("system", "<p>Type or speak the question first.</p>");
+      return;
+    }
+    if (!API_ORIGIN && (window.location.hostname || "").indexOf("github.io") >= 0) {
+      addBubble("system", "<p><strong>Live ArchE is not connected.</strong> mapper-target has no tunnel. Ask the GM to bring the laptop tunnel up, then refresh.</p>");
       return;
     }
     setBusy(true);
-    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-    showWorking("ArchE Coach is writing your steps…");
+    stopSpeak();
+    addBubble("user", esc(q));
+    Q.value = "";
+    setTyping(true, useLlm
+      ? "ArchE Coach is writing your steps…"
+      : "Pathway quick retrieve…");
     startTick();
     var started = performance.now();
     var waitPulse = setInterval(function () {
       var el = document.getElementById("waitMsg");
       if (!el) return;
       var sec = ((performance.now() - started) / 1000).toFixed(0);
-      el.textContent = "ArchE Coach is writing your steps… (" + sec + "s)";
+      el.textContent = (useLlm
+        ? "ArchE Coach is writing your steps… ("
+        : "Pathway quick… (") + sec + "s)";
     }, 400);
-    // Primary path: live grounded LLM on the phone — no Cursor, no Telegram flood.
-    var url = "/thought_maps/store_chat_ask?" + new URLSearchParams({
+    var url = apiUrl("/thought_maps/store_chat_ask?") + new URLSearchParams({
       q: q,
       who: SEAT.value,
       name: NAME.value || "Teammate",
-      use_llm: "1"
+      use_llm: useLlm ? "1" : "0"
     }).toString();
     fetch(url, { cache: "no-store" })
       .then(function (r) {
@@ -483,62 +693,41 @@
       })
       .then(function (body) {
         clearInterval(waitPulse);
-        stopTick(performance.now() - started);
-        renderCoach(body, performance.now() - started, "ArchE Coach");
+        var wall = performance.now() - started;
+        stopTick(wall);
+        setTyping(false);
+        var label = useLlm ? "ArchE Coach" : "pathway quick";
+        var bub = addBubble("bot", renderCoachHtml(body || {}, wall, label));
+        mountSpeakHandlers(bub);
       })
       .catch(function (err) {
         clearInterval(waitPulse);
         stopTick(performance.now() - started);
-        showFetchError("Ask ArchE Coach", err && err.message ? err.message : err);
+        setTyping(false);
+        addBubble(
+          "system",
+          "<p><strong>Could not reach ArchE Coach.</strong></p>" +
+            "<p>" + esc(err && err.message ? err.message : err) + "</p>" +
+            "<p class=\"src\">API: " + esc(API_ORIGIN || window.location.origin) + "</p>" +
+            "<p>Hard-refresh once Wi‑Fi is up, or ask the GM. Your question stayed in the thread above.</p>"
+        );
       })
       .finally(function () { setBusy(false); });
   }
 
-  function askPathway() {
-    var q = (Q.value || "").trim();
-    if (!q) {
-      OUT.innerHTML = '<p class="empty">Type or speak the question first.</p>';
-      return;
-    }
-    setBusy(true);
-    showWorking("Pathway quick retrieve…");
-    startTick();
-    var url = "/thought_maps/store_chat_ask?" + new URLSearchParams({
-      q: q,
-      who: SEAT.value,
-      name: NAME.value || "Teammate",
-      use_llm: "0"
-    }).toString();
-    var started = performance.now();
-    fetch(url, { cache: "no-store" })
-      .then(function (r) {
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.json();
-      })
-      .then(function (body) {
-        stopTick(performance.now() - started);
-        renderPathway(body, performance.now() - started);
-      })
-      .catch(function (err) {
-        stopTick(performance.now() - started);
-        showFetchError("Pathway quick", err && err.message ? err.message : err);
-      })
-      .finally(function () { setBusy(false); });
-  }
-
-  ASK_ARCHE.addEventListener("click", askArche);
-  ASK_PATH.addEventListener("click", askPathway);
+  ASK_ARCHE.addEventListener("click", function () { ask(true); });
+  ASK_PATH.addEventListener("click", function () { ask(false); });
   Q.addEventListener("keydown", function (e) {
     if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
       e.preventDefault();
-      askArche();
+      ask(true);
     }
   });
 
   MIC.addEventListener("click", function () {
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
-      OUT.innerHTML = '<p class="empty">This browser has no speech recognition. Type the question.</p>';
+      addBubble("system", "<p>This browser has no speech recognition. Type the question.</p>");
       return;
     }
     if (rec) {
@@ -555,7 +744,7 @@
       var text = "";
       for (var i = 0; i < ev.results.length; i++) text += ev.results[i][0].transcript;
       Q.value = (Q.value ? Q.value + " " : "") + text.trim();
-      askArche();
+      ask(true);
     };
     rec.onend = function () {
       MIC.classList.remove("live");
@@ -567,7 +756,8 @@
     rec.start();
   });
 
-  loadRoster();
+  welcome();
+  resolveApiOrigin().then(function () { loadRoster(); });
 })();
 </script>
 </body>

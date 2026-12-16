@@ -1,89 +1,91 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Hold Line brief — Aaron's Dowagiac</title>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ArchE Coach brief</title>
 <style>
-body{margin:0;background:#f4f1ea;color:#142033;font-family:Georgia,serif;line-height:1.45}
-main{max-width:40rem;margin:0 auto;padding:1.1rem 1rem 3rem}
-h1,h2{font-family:system-ui,sans-serif}
-table{border-collapse:collapse;width:100%;font-family:system-ui,sans-serif;font-size:.9rem;margin:0.8rem 0}
-th,td{border:1px solid #cfc4ad;padding:.4rem .5rem;text-align:left}
-.bar{position:sticky;top:0;background:#0c2340;color:#f7f3ea;padding:.7rem 1rem;font-family:system-ui,sans-serif}
-.bar button{font:inherit;border:0;border-radius:10px;padding:.55rem .8rem;background:#e2b657;color:#142033;font-weight:700}
-a{color:#0b4f9c}
+body{font-family:system-ui,sans-serif;max-width:42rem;margin:1.5rem auto;padding:0 1rem;line-height:1.45;color:#102033}
+h1,h2{letter-spacing:-0.02em} li{margin:0.35rem 0}
+button{font:inherit;padding:0.6rem 0.9rem;border-radius:10px;border:0;background:#1f6feb;color:#fff;font-weight:700}
 </style></head><body>
-<div class="bar"><button type="button" id="speak">Read this brief aloud</button>
-&nbsp; <a style="color:#9ec1ff" href="https://imndevmodeai.github.io/hold-line.html">Open Hold Line</a></div>
-<main>
-<h1>Hold Line — floor coach for customer-on-hold</h1>
+<button type="button" onclick="speechSynthesis.speak(new SpeechSynthesisUtterance(document.body.innerText))">Read aloud</button>
+<h1>ArchE Coach — floor coach when a customer is on hold</h1>
 <p></p>
-<p><strong>Clock:</strong> Tuesday, 2026-12-15 ~16:00 EST  </p>
-<p><strong>Store:</strong> Aaron&#x27;s Dowagiac F909  </p>
-<p><strong>Audience:</strong> New / in-training employees who stop a teammate because a customer is on the phone</p>
+<p>**Clock:** Wednesday, 2026-12-16 ~04:50 EST  </p>
+<p>**Store:** Aaron&#x27;s Dowagiac F909  </p>
+<p>**Audience:** New / in-training employees who put a customer on hold and need the next right steps  </p>
+<p>**Product name:** **ArchE Coach** (was “Hold Line” — Keyholder 2026-12-15; UI is a real conversation thread as of 2026-12-16)</p>
 <p></p>
-<h2> The job</h2>
+<h2>Conversation + real elements (Keyholder 2026-12-16)</h2>
 <p></p>
-<p>Someone is on the phone. The employee does not know process <strong>X</strong>. They put the customer on hold (~30–60s of grace). They need the <strong>next right steps</strong> before they take the call back — as fast as asking a human standing three feet away.</p>
+<p>ArchE Coach is a **messaging conversation**, not a one-shot answer card. Each ask appends a user bubble, then a coach bubble that pulls in the live packet:</p>
 <p></p>
-<h2> What we already have (do not rebuild)</h2>
-<p></p>
-<table>
-<tr><th>Asset</th><th>Role</th><th>Hold-time fit</th></tr>
-<tr><td>Store Chat scaffold (`aarons_store_chat.py`)</td><td>Pathway + Dowagiac practice + day-one how-to</td><td>**Measured ~16 ms** wall on live ask this turn</td></tr>
-<tr><td>Answer cache</td><td>Instant replay of strong Hard-20 answers</td><td>Yes</td></tr>
-<tr><td>Groq / Gemini depth</td><td>Better prose when scaffold is thin</td><td>Seconds — use after hold, or GM depth only</td></tr>
-<tr><td>Local Ollama 8B</td><td>Offline fallback</td><td>**Too slow for hold** (tens–hundreds of seconds)</td></tr>
-<tr><td>Store Chat UI</td><td>Full messaging + Train mode</td><td>Good for desk; heavy for panic hold</td></tr>
-<tr><td>Floor coach</td><td>Checklist + progress</td><td>Secondary</td></tr>
-<tr><td>Pathway door + QR</td><td>Phone entry</td><td>Keep</td></tr>
-</table>
-<p></p>
-<h2> Product decision (crystallized)</h2>
-<p></p>
-<p><strong>Primary staff surface for this pain = Hold Line</strong>, not a new LLM stack.</p>
-<p></p>
-<p>1. <strong>One phone page:</strong> big question box, seat, mic, giant answer.</p>
-<p>2. <strong>Same API</strong> as Store Chat (`/thought_maps/store_chat_ask`) — scaffold-first forever on the phone.</p>
-<p>3. <strong>Hold budget meter</strong> (~45s). Aim: first usable answer <strong>under 3 seconds</strong> (we are already under that on scaffold).</p>
-<p>4. <strong>Store Chat</strong> remains the deeper desk / Train / correction surface.</p>
-<p>5. <strong>Depth LLM</strong> stays off the hold path unless GM explicitly opts in later.</p>
-<p></p>
-<h2> Interface (shipped)</h2>
-<p></p>
-<li>UI: `memory/aaronsf909/coach/hold_line.html`</li>
-<li>Symlink: `memory/thought_maps/arche_hold_line.html`</li>
-<li>Local: `http://127.0.0.1:17888/thought_maps/arche_hold_line.html`</li>
-<li>LAN: `http://192.168.13.145:17888/thought_maps/arche_hold_line.html` (from `ARCHE_THOUGHT_VIEWER_PUBLIC_BASE`)</li>
-<li>Pathway door: first button **Hold Line**</li>
-<p></p>
-<h2> How to roll it tomorrow morning</h2>
-<p></p>
-<p>1. Bookmark / home-screen the Hold Line URL on the floor phone / CSR tablet.</p>
-<p>2. Teach one sentence: *Customer on hold → open Hold Line → say the question → read the first three steps → take them off hold.*</p>
-<p>3. If the answer says stop / escalate to GM, they say that on the call — they do not invent policy.</p>
-<p>4. After close, weak answers go into Store Chat Train / Hard-20 cache so the next hold is stronger.</p>
-<p></p>
-<h2> What not to confuse</h2>
-<p></p>
-<li>Hold Line ≠ full Pathway PDF browser.</li>
-<li>Hold Line ≠ Cursor chat (that&#x27;s GM / ArchE depth).</li>
-<li>Fast wrong answer is still wrong — standing / stop language on the reply wins over speed theater.</li>
-<p><strong>Permanent links</strong></p>
 <ul>
-<li><a href="https://imndevmodeai.github.io/hold-line.html">Hold Line (live coach)</a></li>
-<li><a href="https://imndevmodeai.github.io/pathway.html">Pathway door</a></li>
-<li><a href="https://imndevmodeai.github.io/hold-line-brief.html">This brief</a></li>
+<li>**Say this now** (`say_now`)</li>
+<li>Coach reply</li>
+<li>Sale → restock (when present)</li>
+<li>Body placement</li>
+<li>Ordered keystroke steps (with source/page)</li>
+<li>Watch / media</li>
+<li>Authority + process id</li>
+<li>Sources / receipts</li>
+<li>**Play spoken answer**</li>
 </ul>
-</main>
-<script>
-document.getElementById('speak').onclick = function() {
-  if (!window.speechSynthesis) { alert('This phone browser has no speech synthesis.'); return; }
-  window.speechSynthesis.cancel();
-  var text = document.querySelector('main').innerText;
-  var u = new SpeechSynthesisUtterance(text);
-  u.rate = 1.0; window.speechSynthesis.speak(u);
-};
-</script>
-<!-- permanent hold-line brief; 2026-12-15T21:12:11Z -->
+<p></p>
+<p>GitHub Pages loads `go/mapper-target.json` so Ask hits the **live tunnel**, not a dead `github.io/thought_maps/…` 404.</p>
+<p></p>
+<h2>Readability + spoken answer (Keyholder 2026-12-15)</h2>
+<p></p>
+<p>Each coach bubble has **Play spoken answer** / **Stop** (phone browser speech).</p>
+<p></p>
+<h2>Contamination lookback (Keyholder 2026-12-15)</h2>
+<p></p>
+<p>Bed bugs must not appear in opening / washer-tools answers. Auditor: `python3 scripts/audit_store_chat_answers.py` → `memory/aaronsf909/coach/vetting/answer_audits/latest.json`.</p>
+<p></p>
+<h2>Sale → restock intelligence (Keyholder 2026-12-15)</h2>
+<p></p>
+<p>When someone reports a floor sale (e.g. Cowboy recliner / loveseat / sofa), ArchE Coach:</p>
+<p></p>
+<p>1. **Congratulates** the win first.</p>
+<p>2. **Looks up verified SKUs** from Dowagiac inventory + `floor_sku_catalog.json` (example: Cowboy Glider Recliner **7833SVK**). Never invents partner SKUs.</p>
+<p>3. Coaches **restock via Product Center on the phone:** https://productcenter.aarons.com/FCOrder/Index — elect **F909**, stage cart, **Submit waits on GM** (IF-8 money gate).</p>
+<p>4. If loveseat/sofa partners are a catalog hole, says so and hands Product Center search links for manager approval.</p>
+<p></p>
+<h2>The job</h2>
+<p></p>
+<p>Someone is on the phone. The employee does not know process **X**. They put the customer on hold (~30–60s of grace). They need **ordered steps + who escalates** before they take the call back — on **this page**, not in the GM’s Telegram.</p>
+<p></p>
+<h2>Product decision (Keyholder 2026-12-15)</h2>
+<p></p>
+<p>1. **Name:** ArchE Coach (not Hold Line).</p>
+<p>2. **Primary Ask:** live grounded answer via `store_chat_ask?use_llm=1` (Pathway + seat + day-one how-to + Groq). Answer returns **on the phone page** in a few seconds.</p>
+<p>3. **No Cursor / Telegram flood for employee asks.** Cursor inbox pastes were duplicating answers into Telegram while the phone showed fetch errors / waiting forever.</p>
+<p>4. **Pathway quick** remains the no-LLM fallback button.</p>
+<p>5. **Waiting UX:** page shows “ArchE Coach is writing your steps…” with a live timer until the answer lands — never a silent failure.</p>
+<p></p>
+<h2>Permanent phone links (never 127.0.0.1)</h2>
+<p></p>
+<ul>
+<li>**ArchE Coach:** https://imndevmodeai.github.io/hold-line.html  </li>
+<li>**Brief:** https://imndevmodeai.github.io/hold-line-brief.html  </li>
+<li>**Pathway door:** https://imndevmodeai.github.io/pathway.html  </li>
+<li>Live API via `go/mapper-target.json` → Cloudflare tunnel  </li>
+</ul>
+<p></p>
+<p>Repo source: `memory/aaronsf909/coach/hold_line.html`  </p>
+<p>Symlink: `memory/thought_maps/arche_hold_line.html`</p>
+<p></p>
+<h2>Teach tomorrow morning</h2>
+<p></p>
+<p>1. Home-screen **ArchE Coach** on the floor phone.</p>
+<p>2. One sentence: *Customer on hold → open ArchE Coach → ask → wait for steps on the same page → say step one → take them off hold.*</p>
+<p>3. If the answer says escalate to GM, say that — do not invent policy.</p>
+<p></p>
+<h2>What not to confuse</h2>
+<p></p>
+<ul>
+<li>ArchE Coach ≠ Cursor Composer (GM depth only).</li>
+<li>ArchE Coach ≠ Telegram dumps of the same question.</li>
+<li>Pathway quick ≠ the full coach answer.</li></ul>
+
+<p><a href="hold-line.html">Open ArchE Coach</a> · <a href="pathway.html">Pathway door</a></p>
 </body></html>
