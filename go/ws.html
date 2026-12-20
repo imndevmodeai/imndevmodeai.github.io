@@ -5,7 +5,7 @@
 <body style="font-family:system-ui,sans-serif;background:#0e1420;color:#e6edf6;padding:1.5rem">
 <p id="msg">Opening WebSocket bridge (:3006) - optional, tunnel opens only while it listens&hellip;</p>
 <script>
-var FALLBACK = "https://novel-memorial-wednesday-utah.trycloudflare.com", PATH = "/";
+var FALLBACK = "https://ron-oops-awesome-specialty.trycloudflare.com", PATH = "/";
 var qs = new URLSearchParams(location.search);
 if (qs.get("k")) { try { localStorage.setItem("arche_k", qs.get("k")); } catch (e) {} }
 var k = qs.get("k"); try { k = k || localStorage.getItem("arche_k"); } catch (e) {}
@@ -19,5 +19,5 @@ fetch("ws-target.json?cb=" + Date.now(), { cache: "no-store" })
   .then(function (j) { go(j && j.public_url); })
   .catch(function () { go(FALLBACK); });
 </script>
-<!-- permanent redirect; target regenerated 2026-12-20T15:07:03Z by arche_public_tunnels.py; the key is never stored in this repo -->
+<!-- permanent redirect; target regenerated 2026-12-20T22:23:23Z by arche_public_tunnels.py; the key is never stored in this repo -->
 </body></html>
