@@ -1,7 +1,7 @@
 {
-  "public_url": "",
+  "public_url": "https://approximate-bases-detect-threatened.trycloudflare.com",
   "path": "/mapper",
-  "status": "down",
-  "updated_utc": "2026-12-19T23:59:46Z",
+  "status": "up",
+  "updated_utc": "2026-12-20T00:00:37Z",
   "service": "mapper"
 }
