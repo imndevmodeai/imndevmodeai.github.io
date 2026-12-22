@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="robots" content="noindex"/>
 <meta name="theme-color" content="#0a1628"/>
-<title>ArchE Huddle — Aaron's Dowagiac</title>
+<title>ArchE Coach — Aaron's Dowagiac</title>
 <style>
   :root {
     --bg: #0a1628;
@@ -266,9 +266,9 @@
 <body>
 <script>try { if (/[?&]embed=1\b/.test(location.search)) document.body.classList.add("embed"); } catch (e) {}</script>
 <header>
-  <p class="eyebrow">Aaron's Dowagiac · F909 · team huddle</p>
-  <h1>ArchE Huddle</h1>
-  <p class="sub">Ask what is happening on the floor or on the phone. ArchE answers with the Pathway steps, who can approve it, your GM's coaching, and the why. (Formerly “ArchE Coach” / “Hold Line”.)</p>
+  <p class="eyebrow">Aaron's Dowagiac · F909 · floor coach</p>
+  <h1>ArchE Coach</h1>
+  <p class="sub">Ask what is happening on the floor or on the phone. ArchE answers with the Pathway steps, who can approve it, your GM's coaching, and the why. (Formerly “Hold Line”.)</p>
   <div class="budget" id="budget">
     <div class="dot" aria-hidden="true"></div>
     <div>
@@ -301,14 +301,14 @@
     <label for="q" class="eyebrow" style="display:block;margin-bottom:0.25rem;">What are they asking / what do you need?</label>
     <textarea id="q" placeholder="Example: Customer wants the PlayStation off the lease but keeps the TV." autofocus></textarea>
     <div class="actions">
-      <button type="button" class="ask" id="askArche">Ask ArchE Huddle</button>
+      <button type="button" class="ask" id="askArche">Ask ArchE Coach</button>
       <button type="button" class="mic" id="mic" title="Speak the question">Mic</button>
       <button type="button" class="secondary" id="askPathway">Pathway quick</button>
     </div>
   </div>
 </section>
 <footer>
-  ArchE Huddle answers stay in this conversation ·
+  ArchE Coach answers stay in this conversation ·
   <a id="linkStoreChat" href="#">Full Store Chat</a> ·
   <a id="linkFloor" href="#">Floor coach</a> ·
   <a id="gmToggle" href="#">GM coaching</a>
@@ -380,7 +380,7 @@
   function welcome() {
     addBubble(
       "bot",
-      "<p class=\"meta\"><span class=\"pill ok\">ArchE Huddle</span><span class=\"pill\">quick answer</span></p>" +
+      "<p class=\"meta\"><span class=\"pill ok\">ArchE Coach</span><span class=\"pill\">quick answer</span></p>" +
         "<p>Type or speak the work question. I pull Pathway, Dowagiac practice, ordered steps, and who escalates — and put those elements into this conversation. Say step one out loud before you take the customer off hold.</p>",
       "system"
     );
@@ -543,7 +543,7 @@
     var html = "";
     html += "<div class=\"meta\">";
     html += "<span class=\"pill ok\">" + esc((wallMs / 1000).toFixed(1)) + "s</span>";
-    html += "<span class=\"pill ok\">" + esc(label || "ArchE Huddle") + "</span>";
+    html += "<span class=\"pill ok\">" + esc(label || "ArchE Coach") + "</span>";
     if (intel.mode) html += "<span class=\"pill\">" + esc(intel.mode) + "</span>";
     if (body.family) html += "<span class=\"pill\">" + esc(body.family) + "</span>";
     if (proc.id) html += "<span class=\"pill\">" + esc(proc.id) + "</span>";
@@ -675,7 +675,7 @@
       typingEl = addBubble(
         "bot",
         "<p class=\"meta\"><span class=\"pill\">working…</span></p><p id=\"waitMsg\">" +
-          esc(msg || "ArchE Huddle is pulling Pathway and store practice into this conversation…") +
+          esc(msg || "ArchE Coach is pulling Pathway and store practice into this conversation…") +
           "</p>"
       );
       return;
@@ -702,7 +702,7 @@
     addBubble("user", esc(q));
     Q.value = "";
     setTyping(true, useLlm
-      ? "ArchE Huddle is writing your steps…"
+      ? "ArchE Coach is writing your steps…"
       : "Pathway quick retrieve…");
     startTick();
     var started = performance.now();
@@ -711,7 +711,7 @@
       if (!el) return;
       var sec = ((performance.now() - started) / 1000).toFixed(0);
       el.textContent = (useLlm
-        ? "ArchE Huddle is writing your steps… ("
+        ? "ArchE Coach is writing your steps… ("
         : "Pathway quick… (") + sec + "s)";
     }, 400);
     var url = apiUrl("/thought_maps/store_chat_ask?") + new URLSearchParams({
@@ -730,7 +730,7 @@
         var wall = performance.now() - started;
         stopTick(wall);
         setTyping(false);
-        var label = useLlm ? "ArchE Huddle" : "pathway quick";
+        var label = useLlm ? "ArchE Coach" : "pathway quick";
         var bub = addBubble("bot", renderCoachHtml(body || {}, wall, label));
         mountSpeakHandlers(bub);
         ANSWERS.push({ bub: bub, body: body || {} });
@@ -742,7 +742,7 @@
         setTyping(false);
         addBubble(
           "system",
-          "<p><strong>Could not reach ArchE Huddle.</strong></p>" +
+          "<p><strong>Could not reach ArchE Coach.</strong></p>" +
             "<p>" + esc(err && err.message ? err.message : err) + "</p>" +
             "<p class=\"src\">API: " + esc(API_ORIGIN || window.location.origin) + "</p>" +
             "<p>Hard-refresh once Wi‑Fi is up, or ask the GM. Your question stayed in the thread above.</p>"
