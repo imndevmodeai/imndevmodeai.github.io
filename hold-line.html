@@ -240,6 +240,26 @@
     text-align: center;
   }
   footer a { color: #9ec1ff; }
+  .gm-coach { margin-top: 0.6rem; border-top: 1px dashed var(--line); padding-top: 0.5rem; }
+  .gm-coach textarea {
+    width: 100%; min-height: 4.5rem; resize: vertical; border: 1px solid var(--line);
+    border-radius: 10px; background: #0f1d31; color: var(--ink); padding: 0.55rem 0.65rem; font: inherit;
+  }
+  .gm-coach .row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.4rem; }
+  .gm-btn {
+    border: 1px solid #6b5a1e; background: #2b2410; color: #f6d77a; border-radius: 0.6rem;
+    padding: 0.45rem 0.75rem; font: inherit; font-weight: 700; cursor: pointer;
+  }
+  .gm-btn.plain { border-color: var(--line); background: transparent; color: var(--muted); }
+  .gm-btn.live { background: #5a2030; border-color: var(--stop); color: #fff; }
+  .pill.gm { color: #f6d77a; border-color: #6b5a1e; }
+  .gm-shaped { border-left: 3px solid #d4a72c; padding-left: 0.55rem; margin: 0.4rem 0; }
+  .gm-review li { margin: 0.35rem 0; }
+  .gm-review .q { font-weight: 650; }
+  .gm-review details { margin: 0.2rem 0; }
+  .gm-review pre { white-space: pre-wrap; font: inherit; font-size: 0.85rem; color: var(--muted); margin: 0.3rem 0; }
+  #gmBar { display: none; margin: 0.4rem auto 0; gap: 0.4rem; justify-content: center; }
+  body.gm-on #gmBar { display: flex; }
 </style>
 </head>
 <body>
@@ -288,7 +308,12 @@
 <footer>
   ArchE Coach answers stay in this conversation ·
   <a id="linkStoreChat" href="#">Full Store Chat</a> ·
-  <a id="linkFloor" href="#">Floor coach</a>
+  <a id="linkFloor" href="#">Floor coach</a> ·
+  <a id="gmToggle" href="#">GM coaching</a>
+  <div id="gmBar">
+    <button type="button" class="gm-btn" id="gmReview">Review staff questions</button>
+    <button type="button" class="gm-btn plain" id="gmLock">Lock GM</button>
+  </div>
 </footer>
 <script>
 (function () {
@@ -436,7 +461,7 @@
         var people = (d && d.people) || (d && d.roster) || [];
         NAME.innerHTML = "";
         if (!people.length) {
-          ["New hire", "Trainee", "BJ", "Dave", "Tara"].forEach(function (n) {
+          ["Teammate", "B.J.", "David", "Tara", "Raymond", "Kody"].forEach(function (n) {
             var o = document.createElement("option");
             o.value = n; o.textContent = n; NAME.appendChild(o);
           });
@@ -521,7 +546,14 @@
     if (body.family) html += "<span class=\"pill\">" + esc(body.family) + "</span>";
     if (proc.id) html += "<span class=\"pill\">" + esc(proc.id) + "</span>";
     if (auth.standing) html += "<span class=\"pill\">" + esc(String(auth.standing).replace(/_/g, " ")) + "</span>";
+    var gmc = body.gm_coaching || [];
+    if (gmc.length) html += "<span class=\"pill gm\">shaped by GM coaching</span>";
     html += "</div>";
+    if (gmc.length) {
+      html += "<div class=\"gm-shaped src\">From your GM: " + gmc.map(function (c) {
+        return esc(c.title || c.principle || "");
+      }).join(" · ") + "</div>";
+    }
 
     if (say) {
       html += "<p class=\"kicker\">Say this now</p>";
@@ -699,6 +731,8 @@
         var label = useLlm ? "ArchE Coach" : "pathway quick";
         var bub = addBubble("bot", renderCoachHtml(body || {}, wall, label));
         mountSpeakHandlers(bub);
+        ANSWERS.push({ bub: bub, body: body || {} });
+        if (gmToken()) mountCoach(bub, askFromBody(body || {}));
       })
       .catch(function (err) {
         clearInterval(waitPulse);
@@ -755,6 +789,192 @@
     MIC.textContent = "Stop";
     rec.start();
   });
+
+  // ---------------------------------------------------------------- GM coaching
+  var ANSWERS = [];
+  var GM_KEY_STORE = "arche_coach_gm_token";
+  function gmToken() {
+    try { return localStorage.getItem(GM_KEY_STORE) || ""; } catch (e) { return ""; }
+  }
+  function setGmToken(t) {
+    try {
+      if (t) localStorage.setItem(GM_KEY_STORE, t); else localStorage.removeItem(GM_KEY_STORE);
+    } catch (e) {}
+    document.body.classList.toggle("gm-on", !!t);
+  }
+  function gmFetch(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({ "Authorization": "Bearer " + gmToken() }, opts.headers || {});
+    opts.cache = "no-store";
+    return fetch(apiUrl(path), opts).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.status === 401) {
+          setGmToken("");
+          throw new Error(j.error === "gm_key_not_configured" ? "GM key is not set on the laptop yet." : "GM key not accepted.");
+        }
+        if (!r.ok) throw new Error((j && j.error) || ("HTTP " + r.status));
+        return j;
+      });
+    });
+  }
+  function askFromBody(b) {
+    return {
+      ask_id: b.ask_id || "",
+      question: b.question || "",
+      who: b.who || "",
+      name: b.name || "",
+      family: b.family || "",
+      reply_excerpt: String(b.reply || "").slice(0, 1200)
+    };
+  }
+  function dictateInto(ta, btn) {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { btn.textContent = "No mic here"; return; }
+    var r = new SR();
+    r.lang = "en-US"; r.interimResults = false; r.continuous = true;
+    btn.classList.add("live"); btn.textContent = "Stop mic";
+    r.onresult = function (ev) {
+      var text = "";
+      for (var i = ev.resultIndex; i < ev.results.length; i++) text += ev.results[i][0].transcript;
+      ta.value = (ta.value ? ta.value + " " : "") + text.trim();
+    };
+    r.onend = function () { btn.classList.remove("live"); btn.textContent = "Mic"; btn._rec = null; };
+    btn._rec = r;
+    r.start();
+  }
+  function mountCoach(bub, ctx) {
+    if (bub.querySelector(".gm-coach")) return;
+    var box = document.createElement("div");
+    box.className = "gm-coach";
+    box.innerHTML =
+      "<button type=\"button\" class=\"gm-btn open\">Coach this answer</button>" +
+      "<div class=\"form\" hidden>" +
+      "<p class=\"src\">Tell ArchE what to add or change. It applies to every future answer on this kind of question.</p>" +
+      "<textarea placeholder=\"Example: Work backwards from the full amount; a smaller payment beats a return, but bring it to me first.\"></textarea>" +
+      "<div class=\"row\"><button type=\"button\" class=\"gm-btn save\">Save coaching</button>" +
+      "<button type=\"button\" class=\"gm-btn plain mic\">Mic</button>" +
+      "<button type=\"button\" class=\"gm-btn plain cancel\">Cancel</button></div>" +
+      "<div class=\"out\"></div></div>";
+    bub.appendChild(box);
+    var form = box.querySelector(".form");
+    var ta = box.querySelector("textarea");
+    var out = box.querySelector(".out");
+    box.querySelector(".open").addEventListener("click", function () { form.hidden = !form.hidden; if (!form.hidden) ta.focus(); });
+    box.querySelector(".cancel").addEventListener("click", function () { form.hidden = true; });
+    var micBtn = box.querySelector(".mic");
+    micBtn.addEventListener("click", function () {
+      if (micBtn._rec) { try { micBtn._rec.stop(); } catch (e) {} return; }
+      dictateInto(ta, micBtn);
+    });
+    var save = box.querySelector(".save");
+    save.addEventListener("click", function () {
+      var note = (ta.value || "").trim();
+      if (!note) { out.innerHTML = "<p class=\"src\">Type or speak the coaching first.</p>"; return; }
+      save.disabled = true;
+      out.innerHTML = "<p class=\"src\">Saving and shaping your coaching…</p>";
+      gmFetch("/thought_maps/store_chat_coach", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ note: note, ask: ctx, source: "hold_line" })
+      }).then(function (j) {
+        var c = j.coaching || {};
+        var html = "<div class=\"gm-shaped\"><p><span class=\"pill gm\">saved</span> <strong>" + esc(c.title || "GM coaching") + "</strong></p>" +
+          "<p>" + esc(c.principle || "") + "</p>";
+        if (c.say) html += "<p class=\"src\">Say: " + esc(c.say) + "</p>";
+        if ((c.steps || []).length) html += "<ol class=\"steps\">" + c.steps.map(function (st) { return "<li>" + esc(st) + "</li>"; }).join("") + "</ol>";
+        html += "<p class=\"src\">Applies to: " + esc((c.families || []).join(", ") || "this question") + "</p>";
+        if (ctx.question) html += "<button type=\"button\" class=\"gm-btn again\">Ask it again to see the change</button>";
+        html += "</div>";
+        out.innerHTML = html;
+        ta.value = "";
+        var again = out.querySelector(".again");
+        if (again) again.addEventListener("click", function () { Q.value = ctx.question; ask(true); });
+      }).catch(function (err) {
+        out.innerHTML = "<p class=\"src\"><strong>Not saved:</strong> " + esc(err.message || err) + "</p>";
+      }).finally(function () { save.disabled = false; });
+    });
+  }
+  function unlockGm() {
+    var t = window.prompt("GM key (stays on this phone):", "");
+    if (!t) return;
+    setGmToken(t.trim());
+    gmFetch("/thought_maps/store_chat_coach").then(function (j) {
+      addBubble("system", "<p><span class=\"pill gm\">GM coaching on</span> " + (j.coaching || []).length +
+        " coaching notes active. Every answer now has <strong>Coach this answer</strong>.</p>");
+      ANSWERS.forEach(function (a) { mountCoach(a.bub, askFromBody(a.body)); });
+    }).catch(function (err) {
+      addBubble("system", "<p>" + esc(err.message || err) + "</p>");
+    });
+  }
+  function renderReview(d) {
+    var plan = d.training_plan || {};
+    var html = "<div class=\"gm-review\"><p class=\"meta\"><span class=\"pill gm\">GM review</span>" +
+      "<span class=\"pill\">" + esc(plan.staff_asks || 0) + " staff questions</span>" +
+      "<span class=\"pill\">" + esc(plan.all_asks || 0) + " real questions</span></p>";
+    html += "<p class=\"kicker\">Training plan</p>";
+    var drills = plan.drills || [];
+    if (drills.length) {
+      html += "<ul>" + drills.map(function (x) {
+        return "<li><strong>" + esc(x.person) + " — " + esc(x.family) + "</strong>: asked " + esc(x.asks) + " times" +
+          (x.gm_coached ? " (coached)" : " (not coached yet)") + ". " + esc(x.drill) + " <span class=\"src\">" + esc(x.graduate_when) + "</span></li>";
+      }).join("") + "</ul>";
+    } else {
+      html += "<p class=\"src\">No repeat staff questions yet. A drill appears when someone asks the same kind of question twice.</p>";
+    }
+    if ((plan.uncoached_families || []).length) {
+      html += "<p class=\"src\">Staff ask about these with no GM coaching yet: " + esc(plan.uncoached_families.join(", ")) + "</p>";
+    }
+    html += "<p class=\"kicker\">Recent questions</p><ul class=\"recent\">";
+    (d.recent || []).forEach(function (r, i) {
+      html += "<li data-i=\"" + i + "\"><div class=\"q\">" + esc(r.question) + "</div>" +
+        "<div class=\"src\">" + esc(r.name || "?") + " · " + esc(r.who || "?") + " · " + esc(r.family || "") + " · " + esc(r.logged_utc || "") +
+        ((r.coached_by || []).length ? " · <span class=\"pill gm\">coached</span>" : "") + "</div>" +
+        "<details><summary>Answer given</summary><pre>" + esc(r.reply || "") + "</pre></details>" +
+        "<div class=\"slot\"></div></li>";
+    });
+    html += "</ul><p class=\"kicker\">Active GM coaching</p><ul class=\"active\">";
+    (d.coaching || []).forEach(function (c) {
+      html += "<li data-id=\"" + esc(c.id) + "\"><strong>" + esc(c.title || c.id) + "</strong> <span class=\"src\">[" + esc((c.families || []).join(", ")) + "]</span>" +
+        "<div>" + esc(c.principle) + "</div><button type=\"button\" class=\"gm-btn plain retire\">Retire</button></li>";
+    });
+    html += "</ul></div>";
+    var bub = addBubble("system", html);
+    bub.querySelectorAll(".recent li").forEach(function (li) {
+      var r = (d.recent || [])[Number(li.getAttribute("data-i"))] || {};
+      mountCoach(li.querySelector(".slot"), {
+        ask_id: r.ask_id || "", question: r.question || "", who: r.who || "", name: r.name || "",
+        family: r.family || "", reply_excerpt: String(r.reply || "").slice(0, 1200)
+      });
+    });
+    bub.querySelectorAll(".active .retire").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var li = btn.parentNode;
+        var id = li.getAttribute("data-id");
+        if (!window.confirm("Retire this coaching? Future answers stop using it.")) return;
+        gmFetch("/thought_maps/store_chat_coach", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ retire: id })
+        }).then(function () { li.innerHTML = "<span class=\"src\">Retired.</span>"; })
+          .catch(function (err) { btn.textContent = err.message || "failed"; });
+      });
+    });
+  }
+  document.getElementById("gmToggle").addEventListener("click", function (e) {
+    e.preventDefault();
+    if (gmToken()) { document.body.classList.add("gm-on"); return; }
+    unlockGm();
+  });
+  document.getElementById("gmLock").addEventListener("click", function () {
+    setGmToken("");
+    document.querySelectorAll(".gm-coach").forEach(function (el) { el.parentNode.removeChild(el); });
+  });
+  document.getElementById("gmReview").addEventListener("click", function () {
+    gmFetch("/thought_maps/store_chat_gm_review?limit=40").then(renderReview).catch(function (err) {
+      addBubble("system", "<p>" + esc(err.message || err) + "</p>");
+    });
+  });
+  if (gmToken()) document.body.classList.add("gm-on");
 
   welcome();
   resolveApiOrigin().then(function () { loadRoster(); });
