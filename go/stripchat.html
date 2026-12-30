@@ -5,7 +5,7 @@
 <body style="font-family:system-ui,sans-serif;background:#0e1420;color:#e6edf6;padding:1.5rem">
 <p id="msg">Opening xscrape Stripchat hub / watch party (:5002)&hellip;</p>
 <script>
-var FALLBACK = "", PATH = "/stripchat";
+var FALLBACK = "https://rolled-tribute-assembly-holidays.trycloudflare.com", PATH = "/stripchat";
 var qs = new URLSearchParams(location.search);
 if (qs.get("k")) { try { localStorage.setItem("arche_k", qs.get("k")); } catch (e) {} }
 var k = qs.get("k"); try { k = k || localStorage.getItem("arche_k"); } catch (e) {}
@@ -19,5 +19,5 @@ fetch("stripchat-target.json?cb=" + Date.now(), { cache: "no-store" })
   .then(function (j) { go(j && j.public_url); })
   .catch(function () { go(FALLBACK); });
 </script>
-<!-- permanent redirect; target regenerated 2026-12-30T12:47:00Z by arche_public_tunnels.py; the key is never stored in this repo -->
+<!-- permanent redirect; target regenerated 2026-12-30T12:49:50Z by arche_public_tunnels.py; the key is never stored in this repo -->
 </body></html>
