@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2027-01-02T02:53:10Z",
+  "updated_utc": "2027-01-02T03:53:47Z",
   "services": {
     "mapper": {
       "redirect": "https://imndevmodeai.github.io/go/mapper.html",
@@ -13,17 +13,17 @@
     },
     "stripchat": {
       "redirect": "https://imndevmodeai.github.io/go/stripchat.html",
-      "status": "starting (tunnel URL not issued yet)",
+      "status": "up",
       "path": "/stripchat"
     },
     "chat": {
       "redirect": "https://imndevmodeai.github.io/go/chat.html",
-      "status": "starting (tunnel URL not issued yet)",
+      "status": "up",
       "path": "/"
     },
     "ws": {
       "redirect": "https://imndevmodeai.github.io/go/ws.html",
-      "status": "starting (tunnel URL not issued yet)",
+      "status": "up",
       "path": "/"
     },
     "hunt_coach": {
